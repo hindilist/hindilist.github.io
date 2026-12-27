@@ -46,7 +46,7 @@ button.btn.outline, label.btn.outline{background:#fff;border:1px solid var(--acc
 button.btn.outline:hover, label.btn.outline:hover{background:#EAF4FA;color:var(--primary);}
 button.btn.success{background:var(--success);}
 button.btn.danger{background:var(--danger);}
-button.btn.small, label.btn.small{padding:6px 12px;font-size:12px;}
+button.btn.small, label.btn.small{padding:6px 10px;font-size:12px;}
 
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:7px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);}
 label.fl{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;margin-top:10px;}
@@ -59,7 +59,6 @@ td{padding:10px;border-bottom:1px solid var(--border);}
 tr:hover td{background:#F8FBFC;}
 .tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
 .tag.in{background:#E3F7EE;color:var(--success);}
-.tag.out{background:#FBE8E8;color:var(--danger);}
 .amt.in{color:var(--success);font-weight:700;}
 .amt.out{color:var(--danger);font-weight:700;}
 
@@ -151,12 +150,13 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-27 clean-supabase-v2';
+const APP_BUILD = '2026-12-27 clean-supabase-v3-crud';
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
 const DEVICE_KEY = 'hindilist_device_name_v1';
 const GEMINI_KEY = 'hindilist_gemini_key_v1';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DEFAULT_DB = { members:[], customers:[], products:[], customerPrices:{}, openingBalances:{}, transactions:[], payments:[], activityLog:[] };
@@ -169,7 +169,6 @@ let invoiceDate = new Date().toISOString().slice(0,10);
 let invoiceNote = '';
 let invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
 
-/* Safe throttling — prevents ERR_INSUFFICIENT_RESOURCES storms */
 let pullBusy = false, pushBusy = false, lastPullAt = 0, rtTimer = null, pushTimer = null;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -197,7 +196,6 @@ function logAct(action, details){
   if(DB.activityLog.length > 300) DB.activityLog.length = 300;
 }
 
-/* ============ SUPABASE SYNC (NO LOOPS) ============ */
 async function pullFromSupabase(force=false){
   const now = Date.now();
   if(pullBusy || (!force && now - lastPullAt < 2500)) return;
@@ -220,10 +218,21 @@ async function pullFromSupabase(force=false){
       if(Number(x.opening_balance)>0) obMap[x.id] = Number(x.opening_balance);
       return { id:x.id, name:x.name, phone:x.phone||'', address:x.address||'', createdAt:x.created_at };
     });
+    const localOrder = (DB.products||[]).map(x=>x.id);
+    const products = (p.data||[]).map(x=>({ id:x.id, name:x.name, productType:x.product_type||'Box', salePrice:Number(x.sale_price||0), sizes:Array.isArray(x.sizes)?x.sizes:[], createdAt:x.created_at }));
+    if(localOrder.length){
+      products.sort((a,b)=>{
+        const ia = localOrder.indexOf(a.id), ib = localOrder.indexOf(b.id);
+        if(ia===-1 && ib===-1) return 0;
+        if(ia===-1) return 1;
+        if(ib===-1) return -1;
+        return ia - ib;
+      });
+    }
     DB = {
       members:(m.data||[]).map(x=>({ id:x.id, name:x.name, pin:x.pin||'', createdAt:x.created_at })),
       customers,
-      products:(p.data||[]).map(x=>({ id:x.id, name:x.name, productType:x.product_type||'Box', salePrice:Number(x.sale_price||0), sizes:Array.isArray(x.sizes)?x.sizes:[], createdAt:x.created_at })),
+      products,
       customerPrices:cpMap,
       openingBalances:obMap,
       transactions:(t.data||[]).map(x=>({ id:x.id, billNo:x.bill_no||'', customerId:x.customer_id||null, type:x.type||'in', category:x.category||'sale', amount:Number(x.amount||0), date:x.date, note:x.note||'', items:Array.isArray(x.items)?x.items:[], addedBy:x.added_by||null, deviceName:x.device_name||'' })),
@@ -263,7 +272,26 @@ async function pushToSupabase(){
   }
 }
 
-/* ============ AUTH & NAV ============ */
+function exportJsonBackup(){
+  const json = JSON.stringify(DB, null, 2);
+  const a = document.createElement('a');
+  try {
+    const blob = new Blob([json], { type:'application/json' });
+    const urlApi = (typeof window !== 'undefined' && (window.URL || window.webkitURL));
+    if(urlApi && typeof urlApi.createObjectURL === 'function'){
+      a.href = urlApi.createObjectURL(blob);
+    } else {
+      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+    }
+  } catch(e){
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+  }
+  a.download = 'hindilist-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 function renderLogin(){
   const el = document.getElementById('memberLoginList');
   el.innerHTML = DB.members.length
@@ -314,7 +342,6 @@ function custBal(id){
   return ob + tx - py;
 }
 
-/* ============ VIEWS ============ */
 function renderDashboard(){
   const toCollect = DB.customers.reduce((s,c)=>{ const b=custBal(c.id); return s+(b>0?b:0); }, 0);
   const ym = new Date().toISOString().slice(0,7);
@@ -451,7 +478,7 @@ async function callGeminiVision(file, promptText){
   const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
   if(!key) throw new Error('Save your Gemini API key in Settings & Sync first.');
   const b64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
-  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
     method:'POST',
     headers:{ 'Content-Type':'application/json' },
     body: JSON.stringify({ contents:[{ parts:[{ text:promptText }, { inline_data:{ mime_type:file.type||'image/jpeg', data:b64 } }] }] })
@@ -547,11 +574,158 @@ function savePayment(){
 }
 
 function renderCustomers(){
-  document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Customers (${DB.customers.length})</strong><table style="margin-top:10px;"><tr><th>Name</th><th>Phone</th><th>Balance</th></tr>${DB.customers.map(c=>`<tr><td><strong>${c.name}</strong></td><td>${c.phone||'—'}</td><td class="amt in">${fmt(custBal(c.id))}</td></tr>`).join('')}</table></div>`;
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Customers (${DB.customers.length})</strong>
+      <button class="btn small" onclick="openCustomerModal()">+ Add Customer</button>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>
+        ${DB.customers.map(c=>`<tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.phone||'—'}</td>
+          <td>${fmt(DB.openingBalances[c.id]||0)}</td>
+          <td class="amt in">${fmt(custBal(c.id))}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button>
+            <button class="btn danger small" onclick="deleteCustomer('${c.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
 }
+function openCustomerModal(id){
+  const c = id ? DB.customers.find(x=>x.id===id) : null;
+  const ob = id ? (DB.openingBalances[id]||0) : 0;
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3>
+    <label class="fl">Name *</label><input id="cmName" value="${c?c.name:''}">
+    <label class="fl">Phone</label><input id="cmPhone" value="${c?c.phone:''}">
+    <label class="fl">Address</label><input id="cmAddr" value="${c?c.address:''}">
+    <label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}">
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
+      <button class="btn success" onclick="saveCustomer('${id||''}')">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+async function saveCustomer(id){
+  const name = document.getElementById('cmName').value.trim();
+  if(!name) return alert('Enter customer name');
+  const phone = document.getElementById('cmPhone').value.trim();
+  const address = document.getElementById('cmAddr').value.trim();
+  const ob = Number(document.getElementById('cmOb').value)||0;
+  if(id){
+    const c = DB.customers.find(x=>x.id===id);
+    if(c){ c.name=name; c.phone=phone; c.address=address; }
+    DB.openingBalances[id] = ob;
+    logAct('Customer Updated', name);
+  } else {
+    const nid = uid();
+    DB.customers.push({ id:nid, name, phone, address, createdAt:new Date().toISOString() });
+    DB.openingBalances[nid] = ob;
+    logAct('Customer Added', name);
+  }
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush();
+  renderCustomers();
+}
+async function deleteCustomer(id){
+  const c = DB.customers.find(x=>x.id===id);
+  if(!confirm(`Delete customer "${c?.name||id}"?`)) return;
+  DB.customers = DB.customers.filter(x=>x.id!==id);
+  delete DB.openingBalances[id];
+  saveLocal();
+  try { await sb.from('customers').delete().eq('id', id); } catch(e){}
+  logAct('Customer Deleted', c?.name||id);
+  schedulePush();
+  renderCustomers();
+}
+
 function renderProducts(){
-  document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Products (${DB.products.length})</strong><table style="margin-top:10px;"><tr><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th></tr>${DB.products.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.productType||'Box'}</td><td>${(p.sizes||[]).join(', ')}</td><td class="amt in">${fmt(p.salePrice)}</td></tr>`).join('')}</table></div>`;
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Products (${DB.products.length})</strong>
+      <button class="btn small" onclick="openProductModal()">+ Add Product</button>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>
+        ${DB.products.map((p,i)=>`<tr>
+          <td style="white-space:nowrap;">
+            <button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button>
+            <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button>
+          </td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.productType||'Box'}</td>
+          <td>${(p.sizes||[]).join(', ')}</td>
+          <td class="amt in">${fmt(p.salePrice)}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button>
+            <button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
 }
+function moveProduct(id, dir){
+  const i = DB.products.findIndex(x=>x.id===id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= DB.products.length) return;
+  const tmp = DB.products[i]; DB.products[i] = DB.products[j]; DB.products[j] = tmp;
+  saveLocal();
+  renderProducts();
+}
+function openProductModal(id){
+  const p = id ? DB.products.find(x=>x.id===id) : null;
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">${p?'Edit Product':'Add Product'}</h3>
+    <label class="fl">Name *</label><input id="prName" value="${p?p.name:''}">
+    <label class="fl">Type</label><input id="prType" value="${p?p.productType:'Box'}">
+    <label class="fl">Sizes (comma separated)</label><input id="prSizes" value="${p?(p.sizes||[]).join(', '):'XS, S, M, L, XL'}">
+    <label class="fl">Sale Price (₹)</label><input id="prPrice" type="number" step="0.01" value="${p?p.salePrice:0}">
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
+      <button class="btn success" onclick="saveProduct('${id||''}')">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function saveProduct(id){
+  const name = document.getElementById('prName').value.trim();
+  if(!name) return alert('Enter product name');
+  const productType = document.getElementById('prType').value.trim() || 'Box';
+  const sizes = document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const salePrice = Number(document.getElementById('prPrice').value)||0;
+  if(id){
+    const p = DB.products.find(x=>x.id===id);
+    if(p){ p.name=name; p.productType=productType; p.sizes=sizes; p.salePrice=salePrice; }
+    logAct('Product Updated', name);
+  } else {
+    DB.products.push({ id:uid(), name, productType, sizes, salePrice, createdAt:new Date().toISOString() });
+    logAct('Product Added', name);
+  }
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush();
+  renderProducts();
+}
+async function deleteProduct(id){
+  const p = DB.products.find(x=>x.id===id);
+  if(!confirm(`Delete product "${p?.name||id}"?`)) return;
+  DB.products = DB.products.filter(x=>x.id!==id);
+  saveLocal();
+  try { await sb.from('products').delete().eq('id', id); } catch(e){}
+  logAct('Product Deleted', p?.name||id);
+  schedulePush();
+  renderProducts();
+}
+
 function renderReports(){
   const totalSales = DB.transactions.filter(t=>t.category==='sale').reduce((s,t)=>s+t.amount,0);
   const totalPay = DB.payments.reduce((s,p)=>s+p.amount,0);
@@ -567,11 +741,11 @@ function renderSettings(){
   const key = localStorage.getItem(GEMINI_KEY)||'';
   document.getElementById('contentArea').innerHTML = `
     <div class="card"><strong>System</strong><p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${getDevice()}</strong></p>
-      <button class="btn outline small" onclick="pullFromSupabase(true)">🔄 Pull latest now</button>
+      <button class="btn outline small" onclick="this.textContent='Pulling…';pullFromSupabase(true).finally(()=>this.textContent='🔄 Pull latest now');">🔄 Pull latest now</button>
       <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
     </div>
     <div class="card"><strong>🤖 AI Scanner Key (Gemini)</strong>
-      <label class="fl">API Key</label>
+      <label class="fl">API Key (Model: ${GEMINI_MODEL})</label>
       <input id="gk" type="password" value="${key}" placeholder="Paste API key">
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button>
@@ -579,7 +753,7 @@ function renderSettings(){
       </div>
     </div>
     <div class="card"><strong>📥 Backups</strong><br><br>
-      <button class="btn outline small" onclick="const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download='hindilist-backup.json';a.click();">Export JSON</button>
+      <button class="btn outline small" onclick="exportJsonBackup()">Export JSON</button>
     </div>`;
 }
 function handleGlobalSearch(q){
