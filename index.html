@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hindi List — Credit Ledger</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{
   --primary:#1F5D7A; --primary-dark:#143E51; --accent:#3CA8D1;
@@ -68,7 +69,7 @@ tr:hover td{background:#F8FBFC;}
 .sync-dot.on{background:var(--success);} .sync-dot.warn{background:var(--warn);} .sync-dot.error{background:var(--danger);} .sync-dot.off{background:#C7D3D8;}
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(20,40,50,.45);display:flex;align-items:center;justify-content:center;z-index:100;}
-.modal{background:#fff;border-radius:12px;padding:22px;width:460px;max-width:94vw;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.22);}
+.modal{background:#fff;border-radius:12px;padding:22px;width:480px;max-width:94vw;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.22);}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
 
 .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--primary-dark),var(--primary));}
@@ -150,13 +151,11 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-27 clean-supabase-v3-crud';
+const APP_BUILD = '2026-12-27 free-ocr-v4';
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
 const DEVICE_KEY = 'hindilist_device_name_v1';
-const GEMINI_KEY = 'hindilist_gemini_key_v1';
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DEFAULT_DB = { members:[], customers:[], products:[], customerPrices:{}, openingBalances:{}, transactions:[], payments:[], activityLog:[] };
@@ -168,6 +167,7 @@ let invoiceCustomerId = '';
 let invoiceDate = new Date().toISOString().slice(0,10);
 let invoiceNote = '';
 let invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
+let lastOcrText = '';
 
 let pullBusy = false, pushBusy = false, lastPullAt = 0, rtTimer = null, pushTimer = null;
 
@@ -383,7 +383,7 @@ function renderSales(){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;">New Sale Invoice</h3>
-        <button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';renderSales();">🗑 Clear</button>
+        <button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';lastOcrText='';renderSales();">🗑 Clear</button>
       </div>
       <div class="row">
         <div><label class="fl">Customer *</label>
@@ -396,12 +396,13 @@ function renderSales(){
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;flex-wrap:wrap;gap:8px;">
         <strong>Items</strong>
-        <div style="display:flex;gap:8px;">
-          <label class="btn outline small" style="margin:0;">📎 Attach Bill Photo (AI)<input type="file" accept="image/*" class="hidden" onchange="scanBillPhoto(this.files[0]);this.value='';"></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn outline small" style="margin:0;">📎 Read Bill Image (Free OCR)<input type="file" accept="image/*" class="hidden" onchange="scanBillPhotoOcr(this.files[0]);this.value='';"></label>
+          ${lastOcrText ? `<button class="btn outline small" onclick="openOcrTextModal()">📄 View Read Text</button>` : ''}
           <button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button>
         </div>
       </div>
-      <div id="aiBillStatus" class="muted-small" style="margin-bottom:8px;"></div>
+      <div id="aiBillStatus" class="muted-small" style="margin-bottom:8px;">No API key needed — attaches image, reads text & numbers in browser.</div>
       <table>
         <tr><th>Product</th><th>Size</th><th>Qty</th><th>Rate (₹)</th><th>Amount</th><th></th></tr>
         ${invoiceItems.map((r,idx)=>`
@@ -433,6 +434,84 @@ function renderSales(){
         ${sales.slice(0,25).map(t=>`<tr><td>${(t.date||'').slice(0,10)}</td><td><strong>${t.billNo||'—'}</strong></td><td>${(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—'}</td><td>${(t.items||[]).map(i=>i.name+' ×'+i.qty).join(', ')}</td><td class="amt in">${fmt(t.amount)}</td></tr>`).join('')}
       </table>
     </div>`;
+}
+
+function parseLinesToItems(rawText){
+  const lines = String(rawText||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const parsed = [];
+  for(const line of lines){
+    const lower = line.toLowerCase();
+    if(/total|subtotal|gst|tax|invoice|date|bill|phone|address|thank/.test(lower) && !/\d+\s*(box|pc|pcs|x|×)/i.test(lower)) continue;
+    const matchedProd = DB.products.find(p => {
+      const tokens = p.name.toLowerCase().split(/[\s\-]+/).filter(w => w.length >= 3);
+      return tokens.length && tokens.every(tk => lower.includes(tk));
+    }) || DB.products.find(p => lower.includes(p.name.toLowerCase()));
+
+    const numMatches = [...line.matchAll(/(?:x|×|qty[:\s-]*)?(\d+(?:\.\d+)?)/gi)].map(m=>Number(m[1]));
+    let size = 'Mix';
+    const sm = line.match(/\b(XS|S|M|L|XL|XXL|Free Size|Mix)\b/i);
+    if(sm) size = sm[1];
+
+    let qty = 1, rate = 0;
+    if(numMatches.length >= 2){
+      qty = numMatches[numMatches.length - 2] || 1;
+      rate = numMatches[numMatches.length - 1] || 0;
+      if(rate > 5000 && qty <= 500) rate = 0;
+    } else if(numMatches.length === 1){
+      qty = numMatches[0] || 1;
+    }
+
+    if(matchedProd || /\d/.test(line)){
+      const prodId = matchedProd ? matchedProd.id : '';
+      const name = matchedProd ? matchedProd.name : line.replace(/[^a-zA-Z0-9\s\-]/g,'').trim().slice(0,50);
+      const finalRate = rate > 0 ? rate : (matchedProd ? getRateFor(invoiceCustomerId, prodId, matchedProd.salePrice) : 0);
+      if(name) parsed.push({ id:uid(), productId:prodId, name, size, qty: qty > 0 ? qty : 1, rate: finalRate });
+    }
+  }
+  return parsed;
+}
+
+async function scanBillPhotoOcr(file){
+  if(!file) return;
+  const st = document.getElementById('aiBillStatus');
+  if(st) st.textContent = '⏳ Reading text & numbers from image (0%–100%)…';
+  try {
+    const worker = await Tesseract.createWorker('eng', 1, {
+      logger: m => {
+        if(m.status === 'recognizing text' && st){
+          st.textContent = `⏳ Reading image… ${Math.round((m.progress||0)*100)}%`;
+        }
+      }
+    });
+    const { data } = await worker.recognize(file);
+    await worker.terminate();
+    lastOcrText = (data?.text || '').trim();
+    const items = parseLinesToItems(lastOcrText);
+    if(items.length){
+      invoiceItems = items;
+    }
+    renderSales();
+    const s2 = document.getElementById('aiBillStatus');
+    if(s2) s2.textContent = items.length
+      ? `✓ Inserted ${items.length} row(s) from image. Check qty/rate or click View Read Text.`
+      : '⚠️ Text read, but no item rows matched. Click View Read Text to copy manually.';
+  } catch(e){
+    if(st) st.textContent = '⚠️ Image read error: ' + e.message;
+  }
+}
+
+function openOcrTextModal(){
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">Text Read From Image</h3>
+    <textarea id="ocrBox" rows="10">${lastOcrText}</textarea>
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button>
+      <button class="btn success" onclick="const items=parseLinesToItems(document.getElementById('ocrBox').value);if(items.length){invoiceItems=items;}document.getElementById('modalBackdrop').remove();renderSales();">Re-insert Into Rows</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
 }
 
 function pickProd(idx, val){
@@ -474,49 +553,13 @@ function saveInvoice(openPrint){
   }
 }
 
-async function callGeminiVision(file, promptText){
-  const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
-  if(!key) throw new Error('Save your Gemini API key in Settings & Sync first.');
-  const b64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
-  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-    method:'POST',
-    headers:{ 'Content-Type':'application/json' },
-    body: JSON.stringify({ contents:[{ parts:[{ text:promptText }, { inline_data:{ mime_type:file.type||'image/jpeg', data:b64 } }] }] })
-  });
-  const data = await resp.json();
-  if(!resp.ok || data.error) throw new Error(data.error?.message || `HTTP ${resp.status}`);
-  return (data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi,'').trim();
-}
-
-async function scanBillPhoto(file){
-  if(!file) return;
-  const st = document.getElementById('aiBillStatus');
-  if(st) st.textContent = '⏳ Reading bill image…';
-  try {
-    const prompt = `Extract line items from this order/bill photo. Return ONLY a JSON array: [{"name":"...","size":"Mix","qty":1}]. Match product names to: ${DB.products.map(p=>p.name).join(', ')}.`;
-    const raw = await callGeminiVision(file, prompt);
-    const items = JSON.parse(raw);
-    if(!Array.isArray(items) || !items.length) throw new Error('No items found in photo.');
-    invoiceItems = items.map(it=>{
-      const q = String(it.name||'').toLowerCase();
-      const p = DB.products.find(x=>x.name.toLowerCase().includes(q) || q.includes(x.name.toLowerCase()));
-      return { id:uid(), productId:p?p.id:'', name:p?p.name:(it.name||''), size:it.size||'Mix', qty:Number(it.qty)||1, rate:p?getRateFor(invoiceCustomerId,p.id,p.salePrice):0 };
-    });
-    renderSales();
-    const s2 = document.getElementById('aiBillStatus');
-    if(s2) s2.textContent = `✓ Loaded ${invoiceItems.length} item(s). Check qty/rate & click Save Invoice.`;
-  } catch(e){
-    if(st) st.textContent = '⚠️ AI scan error: ' + e.message;
-  }
-}
-
 function renderPayments(){
   const total = DB.payments.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
   document.getElementById('contentArea').innerHTML = `
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><div class="stat-label">✅ Total Received</div><div class="stat-value green">${fmt(total)}</div></div>
       <div style="display:flex;gap:8px;">
-        <label class="btn outline small" style="margin:0;">📎 Attach Payment Photo (AI)<input type="file" accept="image/*" class="hidden" onchange="scanPaymentPhoto(this.files[0]);this.value='';"></label>
+        <label class="btn outline small" style="margin:0;">📎 Attach Payment Photo<input type="file" accept="image/*" class="hidden" onchange="openPaymentModal({note:this.files[0]?.name||''});this.value='';"></label>
         <button class="btn small" onclick="openPaymentModal({})">+ Add Payment</button>
       </div>
     </div>
@@ -526,19 +569,6 @@ function renderPayments(){
         ${DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>`<tr><td>${(p.date||'').slice(0,10)}</td><td>${(DB.customers.find(c=>c.id===p.customerId)||{}).name||'—'}</td><td class="amt in">${fmt(p.amount)}</td><td><span class="tag in">${p.receivedType||'GPay'}</span></td><td>${p.note||''}</td></tr>`).join('')}
       </table>
     </div>`;
-}
-
-async function scanPaymentPhoto(file){
-  if(!file) return;
-  try {
-    const prompt = `Extract payment receipt details. Return ONLY JSON: {"customerName":"","amount":0,"date":"YYYY-MM-DD","receivedType":"GPay","note":""}. Known customers: ${DB.customers.map(c=>c.name).join(', ')}.`;
-    const parsed = JSON.parse(await callGeminiVision(file, prompt));
-    const m = DB.customers.find(c=>c.name.toLowerCase().includes(String(parsed.customerName||'').toLowerCase()));
-    openPaymentModal({ customerId:m?.id||'', amount:parsed.amount||'', date:parsed.date||new Date().toISOString().slice(0,10), receivedType:parsed.receivedType||'GPay', note:parsed.note||file.name });
-  } catch(e){
-    alert('Could not auto-read receipt (' + e.message + '). Please verify manually.');
-    openPaymentModal({ note:file.name });
-  }
 }
 
 function openPaymentModal(pre){
@@ -738,19 +768,10 @@ function renderDevices(){
   document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Activity & Device History</strong><table style="margin-top:10px;"><tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>${DB.activityLog.slice(0,150).map(l=>`<tr><td>${new Date(l.time).toLocaleString('en-IN')}</td><td>${(DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown'}</td><td>${l.action}</td><td>${l.details||''}</td><td>${l.deviceName||''}</td></tr>`).join('')}</table></div>`;
 }
 function renderSettings(){
-  const key = localStorage.getItem(GEMINI_KEY)||'';
   document.getElementById('contentArea').innerHTML = `
     <div class="card"><strong>System</strong><p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${getDevice()}</strong></p>
       <button class="btn outline small" onclick="this.textContent='Pulling…';pullFromSupabase(true).finally(()=>this.textContent='🔄 Pull latest now');">🔄 Pull latest now</button>
       <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
-    </div>
-    <div class="card"><strong>🤖 AI Scanner Key (Gemini)</strong>
-      <label class="fl">API Key (Model: ${GEMINI_MODEL})</label>
-      <input id="gk" type="password" value="${key}" placeholder="Paste API key">
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button>
-        <button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button>
-      </div>
     </div>
     <div class="card"><strong>📥 Backups</strong><br><br>
       <button class="btn outline small" onclick="exportJsonBackup()">Export JSON</button>
