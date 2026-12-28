@@ -1,11 +1,12 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hindi List — Credit Ledger</title>
+<title>Hindi List — ERP & Credit Ledger</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
 :root{
   --primary:#1F5D7A; --primary-dark:#143E51; --accent:#3CA8D1;
@@ -16,13 +17,13 @@
 *{box-sizing:border-box;}
 body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);}
 .app{display:flex;min-height:100vh;}
-.sidebar{width:230px;background:var(--primary-dark);color:#fff;display:flex;flex-direction:column;flex-shrink:0;}
-.brand{display:flex;align-items:center;gap:10px;padding:20px 18px;border-bottom:1px solid rgba(255,255,255,0.12);}
+.sidebar{width:236px;background:var(--primary-dark);color:#fff;display:flex;flex-direction:column;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:10px;padding:18px;border-bottom:1px solid rgba(255,255,255,0.12);}
 .brand-logo{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;}
 .brand-name{font-size:17px;font-weight:700;}
 .brand-sub{font-size:10px;color:#9FC4D6;}
-.nav{flex:1;padding:14px 8px;}
-.nav button{width:100%;text-align:left;background:none;border:none;color:#CFE3EC;padding:11px 14px;border-radius:8px;font-size:14px;cursor:pointer;margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+.nav{flex:1;padding:12px 8px;overflow:auto;}
+.nav button{width:100%;text-align:left;background:none;border:none;color:#CFE3EC;padding:10px 13px;border-radius:8px;font-size:13.5px;cursor:pointer;margin-bottom:4px;display:flex;align-items:center;gap:9px;}
 .nav button:hover{background:rgba(255,255,255,0.08);}
 .nav button.active{background:var(--accent);color:#fff;font-weight:600;}
 .sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;color:#9FC4D6;}
@@ -30,58 +31,80 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
 
 .main{flex:1;display:flex;flex-direction:column;min-width:0;}
-.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
 .topbar h1{font-size:18px;margin:0;}
-.content{padding:24px;flex:1;overflow:auto;}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px;}
-.grid{display:grid;gap:16px;}
+.content{padding:22px;flex:1;overflow:auto;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;}
+.grid{display:grid;gap:14px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
 .grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
 .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-.stat-value{font-size:24px;font-weight:700;}
+.stat-value{font-size:22px;font-weight:700;}
 .stat-value.green{color:var(--success);}
 .stat-value.red{color:var(--danger);}
+.stat-value.blue{color:var(--primary);}
 
-button.btn, label.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;text-decoration:none;}
+button.btn, label.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:none;padding:9px 15px;border-radius:8px;font-size:13.5px;cursor:pointer;font-weight:600;text-decoration:none;}
 button.btn:hover, label.btn:hover{background:var(--primary);color:#fff;}
 button.btn.outline, label.btn.outline{background:#fff;border:1px solid var(--accent);color:var(--accent);}
 button.btn.outline:hover, label.btn.outline:hover{background:#EAF4FA;color:var(--primary);}
 button.btn.success{background:var(--success);}
 button.btn.danger{background:var(--danger);}
+button.btn.warn{background:var(--warn);color:#fff;}
 button.btn.small, label.btn.small{padding:6px 10px;font-size:12px;}
 
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:7px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--text);}
 label.fl{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;margin-top:10px;}
-.row{display:flex;gap:12px;}
-.row>div{flex:1;}
+.row{display:flex;gap:12px;flex-wrap:wrap;}
+.row>div{flex:1;min-width:180px;}
 
-table{width:100%;border-collapse:collapse;font-size:14px;}
-th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;padding:8px 10px;border-bottom:2px solid var(--border);}
-td{padding:10px;border-bottom:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;padding:8px 10px;border-bottom:2px solid var(--border);}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr.clickable-row{cursor:pointer;}
+tr.clickable-row:hover td{background:#EEF7FC;}
 tr:hover td{background:#F8FBFC;}
 .tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
 .tag.in{background:#E3F7EE;color:var(--success);}
+.tag.out{background:#FDECEC;color:var(--danger);}
+.tag.exp{background:#FFF4E0;color:#9A6200;}
 .amt.in{color:var(--success);font-weight:700;}
 .amt.out{color:var(--danger);font-weight:700;}
+
+.subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.subtab-btn{padding:18px 14px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--text);font-size:15px;font-weight:700;cursor:pointer;text-align:center;box-shadow:var(--shadow);transition:all .15s;}
+.subtab-btn:hover{border-color:var(--accent);transform:translateY(-1px);}
+.subtab-btn.active{background:var(--primary-dark);color:#fff;border-color:var(--primary-dark);}
+
+.exp-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.exp-cat-btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#F8FBFC;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;}
+.exp-cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
 
 .hidden{display:none !important;}
 .muted-small{font-size:12px;color:var(--muted);}
 .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
 .sync-dot.on{background:var(--success);} .sync-dot.warn{background:var(--warn);} .sync-dot.error{background:var(--danger);} .sync-dot.off{background:#C7D3D8;}
 
-.modal-backdrop{position:fixed;inset:0;background:rgba(20,40,50,.45);display:flex;align-items:center;justify-content:center;z-index:100;}
-.modal{background:#fff;border-radius:12px;padding:22px;width:480px;max-width:94vw;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.22);}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,40,50,.48);display:flex;align-items:center;justify-content:center;z-index:200;}
+.modal{background:#fff;border-radius:12px;padding:22px;width:540px;max-width:95vw;max-height:92vh;overflow:auto;box-shadow:0 12px 44px rgba(0,0,0,.25);}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
 
 .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--primary-dark),var(--primary));}
-.login-box{background:#fff;border-radius:14px;padding:34px;width:380px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-box{background:#fff;border-radius:14px;padding:32px;width:390px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3);}
 .member-row-login{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;margin-bottom:8px;}
 .member-row-login:hover{border-color:var(--accent);background:#F4FAFD;}
 
+.chart-box{position:relative;height:290px;}
+.vault-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF5F9;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:11.5px;margin:2px;}
+
+@media(max-width:960px){
+  .subtabs,.grid-4{grid-template-columns:repeat(2,1fr);}
+}
 @media(max-width:768px){
   .app{flex-direction:column;}
   .sidebar{width:100%;}
-  .grid-3{grid-template-columns:1fr;}
-  .row{flex-direction:column;}
+  .grid-3,.grid-2,.grid-4,.subtabs{grid-template-columns:1fr;}
   table{display:block;overflow-x:auto;white-space:nowrap;}
 }
 </style>
@@ -91,8 +114,8 @@ tr:hover td{background:#F8FBFC;}
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
     <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:22px;">HL</div>
-    <h2 style="text-align:center;margin:0 0 4px;">Hindi List</h2>
-    <p class="muted-small" style="text-align:center;margin:0 0 20px;">Credit Ledger & Sale Manager</p>
+    <h2 style="text-align:center;margin:0 0 4px;">Hindi List ERP</h2>
+    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales & Warehouse ERP</p>
     <div id="memberLoginList"></div>
     <button class="btn outline" style="width:100%;margin-top:8px;" onclick="document.getElementById('addMemberForm').classList.toggle('hidden')">+ Add Member</button>
     <div id="addMemberForm" class="hidden">
@@ -109,16 +132,16 @@ tr:hover td{background:#F8FBFC;}
       <div class="brand-logo">HL</div>
       <div>
         <div class="brand-name">Hindi List</div>
-        <div class="brand-sub">Credit Ledger</div>
+        <div class="brand-sub">ERP & Credit Ledger</div>
       </div>
     </div>
     <div class="nav">
-      <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard</button>
+      <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard & Reports</button>
       <button data-view="saleinvoice" onclick="switchView('saleinvoice')">🧾 Sale Estimation</button>
       <button data-view="paymentreceived" onclick="switchView('paymentreceived')">💰 Payment Estimation</button>
+      <button data-view="expenses" onclick="switchView('expenses')">🏭 Warehouse Expenses</button>
       <button data-view="customers" onclick="switchView('customers')">👥 Customers</button>
       <button data-view="products" onclick="switchView('products')">📦 Products</button>
-      <button data-view="reports" onclick="switchView('reports')">📈 Reports</button>
       <button data-view="members" onclick="switchView('members')">🧑‍🤝‍🧑 Members</button>
       <button data-view="devices" onclick="switchView('devices')">💻 Device History</button>
       <button data-view="settings" onclick="switchView('settings')">⚙️ Settings & Sync</button>
@@ -137,9 +160,9 @@ tr:hover td{background:#F8FBFC;}
 
   <div class="main">
     <div class="topbar">
-      <h1 id="viewTitle">Dashboard</h1>
+      <h1 id="viewTitle">Dashboard & Reports</h1>
       <div style="display:flex;align-items:center;gap:12px;">
-        <input id="globalSearch" placeholder="🔍 Search customers, invoices..." style="width:240px;" oninput="handleGlobalSearch(this.value)">
+        <input id="globalSearch" placeholder="🔍 Search customers, invoices, expenses..." style="width:260px;" oninput="handleGlobalSearch(this.value)">
         <span class="muted-small" style="cursor:pointer;" onclick="switchView('settings')">
           <span class="sync-dot off" id="syncDot"></span>
           <span id="syncLabel">Connecting…</span>
@@ -151,28 +174,79 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-27 free-ocr-v4';
+const APP_BUILD = '2026-12-28 erp-suite-v4';
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
 const DEVICE_KEY = 'hindilist_device_name_v1';
+const GEMINI_KEY = 'hindilist_gemini_key_v1';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const DEFAULT_DB = { members:[], customers:[], products:[], customerPrices:{}, openingBalances:{}, transactions:[], payments:[], activityLog:[] };
+const PIN_SALE_EDIT = '0000';
+const PIN_PAYMENT_EDIT = '1234';
 
-let DB = (()=>{ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || structuredClone(DEFAULT_DB); } catch { return structuredClone(DEFAULT_DB); } })();
+const WAREHOUSES = [
+  { id:'reayroad', label:'Reayroad Office' },
+  { id:'akash', label:'Akash Warehouse' },
+  { id:'ashwamedh', label:'Ashwamedh Warehouse' },
+  { id:'fastex', label:'Fastex (Blueline) Warehouse' }
+];
+
+const EXPENSE_CATEGORIES = [
+  'Staff/Labour Salary',
+  'Loading/Unloading Extra',
+  'Packing',
+  'Container Unloading',
+  'Overtime',
+  'Water Expense',
+  'Tea Expense',
+  'Travelling',
+  'Porter / Tempo Charges',
+  'Transport Unloading Charge',
+  'Other Warehouse Expense'
+];
+
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const DEFAULT_DB = {
+  members:[], customers:[], products:[], customerPrices:{}, openingBalances:{},
+  transactions:[], payments:[], expenses:[], transportRates:[], encryptedDocs:[], activityLog:[]
+};
+
+let DB = (()=>{
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    return Object.assign(structuredClone(DEFAULT_DB), raw, {
+      customerPrices: raw.customerPrices || {},
+      openingBalances: raw.openingBalances || {},
+      expenses: raw.expenses || [],
+      transportRates: raw.transportRates || [],
+      encryptedDocs: raw.encryptedDocs || [],
+      activityLog: raw.activityLog || []
+    });
+  } catch { return structuredClone(DEFAULT_DB); }
+})();
+
 let currentMember = null;
 let currentView = 'dashboard';
+let activeWarehouse = WAREHOUSES[0].id;
+let activeExpenseCat = EXPENSE_CATEGORIES[0];
 let invoiceCustomerId = '';
 let invoiceDate = new Date().toISOString().slice(0,10);
 let invoiceNote = '';
 let invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
-let lastOcrText = '';
+let invoiceDraftDocs = [];
+let lastReadText = '';
+let highlightTxId = null;
+let highlightPayId = null;
+let chartBarInst = null;
+let chartPieInst = null;
+let chartExpInst = null;
 
 let pullBusy = false, pushBusy = false, lastPullAt = 0, rtTimer = null, pushTimer = null;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function fmt(n){ return '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits:2 }); }
+function esc(s){ return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
 function initials(n){ return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
 function getDevice(){
   let d = localStorage.getItem(DEVICE_KEY);
@@ -196,11 +270,122 @@ function logAct(action, details){
   if(DB.activityLog.length > 300) DB.activityLog.length = 300;
 }
 
+/* ---------------- Encryption Helper (WebCrypto AES-GCM) ---------------- */
+async function encryptFileToVault(file, tag, extractedText=''){
+  const buf = await file.arrayBuffer();
+  const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, true, ['encrypt','decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, buf);
+  const rawKey = await crypto.subtle.exportKey('raw', key);
+  const doc = {
+    id: uid(),
+    name: file.name,
+    mime: file.type || 'application/octet-stream',
+    size: file.size,
+    tag: tag || 'general',
+    extractedText: (extractedText||'').slice(0, 1500),
+    iv: Array.from(iv),
+    key: Array.from(new Uint8Array(rawKey)),
+    data: Array.from(new Uint8Array(cipher)),
+    createdAt: new Date().toISOString()
+  };
+  DB.encryptedDocs = DB.encryptedDocs || [];
+  DB.encryptedDocs.unshift(doc);
+  if(DB.encryptedDocs.length > 120) DB.encryptedDocs.length = 120;
+  schedulePush();
+  return doc.id;
+}
+async function downloadDecryptedDoc(docId){
+  const doc = (DB.encryptedDocs||[]).find(d=>d.id===docId);
+  if(!doc) return alert('Encrypted attachment not found.');
+  try{
+    const key = await crypto.subtle.importKey('raw', new Uint8Array(doc.key), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(doc.iv) }, key, new Uint8Array(doc.data));
+    const blob = new Blob([plain], { type: doc.mime || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = doc.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }catch(e){ alert('Decrypt failed: ' + e.message); }
+}
+
+/* ---------------- Image Pre-Processing + Multi-Engine OCR ---------------- */
+async function preprocessCanvasForOcr(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res,rej)=>{ const el=new Image(); el.onload=()=>res(el); el.onerror=rej; el.src=url; });
+  URL.revokeObjectURL(url);
+  const scale = img.width < 1300 ? 1300 / img.width : 1;
+  const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently:true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const id = ctx.getImageData(0, 0, w, h);
+  const d = id.data;
+  const lum = new Float32Array(w*h);
+  let minL=255, maxL=0;
+  for(let i=0,p=0;i<d.length;i+=4,p++){
+    const v = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+    lum[p]=v; if(v<minL)minL=v; if(v>maxL)maxL=v;
+  }
+  const span = Math.max(maxL-minL, 1);
+  for(let p=0;p<lum.length;p++){
+    let v = ((lum[p]-minL)/span)*255;
+    lum[p] = v < 150 ? v*0.72 : Math.min(255, v*1.12);
+  }
+  const lineRows = new Set();
+  for(let y=0;y<h;y++){
+    let dark=0;
+    for(let x=0;x<w;x++) if(lum[y*w+x]<145) dark++;
+    if(dark > w*0.52) lineRows.add(y);
+  }
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const idx=y*w+x; let v=lum[idx];
+      if(lineRows.has(y)){
+        const up=y>0?lum[(y-1)*w+x]:255, dn=y<h-1?lum[(y+1)*w+x]:255;
+        if(up>170 && dn>170) v=255;
+      }
+      const out = v<145?0:255;
+      const p=idx*4; d[p]=d[p+1]=d[p+2]=out; d[p+3]=255;
+    }
+  }
+  ctx.putImageData(id,0,0);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+
+async function readImageTextSmart(file){
+  let text = '';
+  const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if(key && !isPdf){
+    try{
+      const b64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ contents:[{ parts:[{ text:'Read all text accurately from this document/bill. Return plain text lines.' }, { inline_data:{ mime_type:file.type||'image/jpeg', data:b64 } }] }] })
+      });
+      const j = await resp.json();
+      text = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      if(text) return { text, engine:'Gemini Vision' };
+    }catch(_){}
+  }
+  if(!isPdf && typeof Tesseract !== 'undefined'){
+    const cleanBlob = await preprocessCanvasForOcr(file);
+    const { data } = await Tesseract.recognize(cleanBlob, 'eng');
+    text = (data?.text || '').split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>1 && !/^[=~—\-|\\]+$/.test(l)).join('\n');
+    return { text, engine:'Preprocessed Tesseract OCR' };
+  }
+  return { text: `[PDF/File attached: ${file.name}]`, engine:'Encrypted Vault Only' };
+}
+
+/* ---------------- Supabase Sync ---------------- */
 async function pullFromSupabase(force=false){
+  if(!sb) return;
   const now = Date.now();
   if(pullBusy || (!force && now - lastPullAt < 2500)) return;
   pullBusy = true; lastPullAt = now;
-  try {
+  try{
     const [m,c,p,cp,t,py,l] = await Promise.all([
       sb.from('members').select('*'),
       sb.from('customers').select('*'),
@@ -212,90 +397,67 @@ async function pullFromSupabase(force=false){
     ]);
     const err = [m,c,p,cp,t,py,l].map(x=>x.error).find(Boolean);
     if(err) throw err;
-    const cpMap = {}; (cp.data||[]).forEach(r => cpMap[r.key] = Number(r.price));
+    const cpMap = {}; (cp.data||[]).forEach(r=>cpMap[r.key]=Number(r.price));
     const obMap = {};
-    const customers = (c.data||[]).map(x => {
-      if(Number(x.opening_balance)>0) obMap[x.id] = Number(x.opening_balance);
-      return { id:x.id, name:x.name, phone:x.phone||'', address:x.address||'', createdAt:x.created_at };
-    });
+    const customers = (c.data||[]).map(x=>{ if(Number(x.opening_balance)>0) obMap[x.id]=Number(x.opening_balance); return {id:x.id,name:x.name,phone:x.phone||'',address:x.address||'',createdAt:x.created_at}; });
     const localOrder = (DB.products||[]).map(x=>x.id);
-    const products = (p.data||[]).map(x=>({ id:x.id, name:x.name, productType:x.product_type||'Box', salePrice:Number(x.sale_price||0), sizes:Array.isArray(x.sizes)?x.sizes:[], createdAt:x.created_at }));
+    const products = (p.data||[]).map(x=>({id:x.id,name:x.name,productType:x.product_type||'Box',salePrice:Number(x.sale_price||0),sizes:Array.isArray(x.sizes)?x.sizes:[],createdAt:x.created_at}));
     if(localOrder.length){
-      products.sort((a,b)=>{
-        const ia = localOrder.indexOf(a.id), ib = localOrder.indexOf(b.id);
-        if(ia===-1 && ib===-1) return 0;
-        if(ia===-1) return 1;
-        if(ib===-1) return -1;
-        return ia - ib;
-      });
+      products.sort((a,b)=>{ const ia=localOrder.indexOf(a.id), ib=localOrder.indexOf(b.id); return (ia===-1?9999:ia)-(ib===-1?9999:ib); });
     }
+    const prevExpenses = DB.expenses || [];
+    const prevTransport = DB.transportRates || [];
+    const prevDocs = DB.encryptedDocs || [];
     DB = {
-      members:(m.data||[]).map(x=>({ id:x.id, name:x.name, pin:x.pin||'', createdAt:x.created_at })),
-      customers,
-      products,
-      customerPrices:cpMap,
-      openingBalances:obMap,
-      transactions:(t.data||[]).map(x=>({ id:x.id, billNo:x.bill_no||'', customerId:x.customer_id||null, type:x.type||'in', category:x.category||'sale', amount:Number(x.amount||0), date:x.date, note:x.note||'', items:Array.isArray(x.items)?x.items:[], addedBy:x.added_by||null, deviceName:x.device_name||'' })),
-      payments:(py.data||[]).map(x=>({ id:x.id, customerId:x.customer_id||null, amount:Number(x.amount||0), date:x.date, receivedType:x.received_type||'GPay', note:x.note||'', isDiscount:!!x.is_discount, addedBy:x.added_by||null, createdAt:x.created_at })),
-      activityLog:(l.data||[]).map(x=>({ id:x.id, memberId:x.member_id||null, action:x.action||'', details:x.details||'', deviceName:x.device_name||'', time:x.time }))
+      members:(m.data||[]).map(x=>({id:x.id,name:x.name,pin:x.pin||'',createdAt:x.created_at})),
+      customers, products, customerPrices:cpMap, openingBalances:obMap,
+      transactions:(t.data||[]).map(x=>({id:x.id,billNo:x.bill_no||'',customerId:x.customer_id||null,type:x.type||'in',category:x.category||'sale',amount:Number(x.amount||0),date:x.date,note:x.note||'',items:Array.isArray(x.items)?x.items:[],docIds:x.doc_ids||[],addedBy:x.added_by||null,deviceName:x.device_name||''})),
+      payments:(py.data||[]).map(x=>({id:x.id,customerId:x.customer_id||null,amount:Number(x.amount||0),date:x.date,receivedType:x.received_type||'GPay',note:x.note||'',isDiscount:!!x.is_discount,docIds:x.doc_ids||[],addedBy:x.added_by||null,createdAt:x.created_at})),
+      expenses: prevExpenses,
+      transportRates: prevTransport,
+      encryptedDocs: prevDocs,
+      activityLog:(l.data||[]).map(x=>({id:x.id,memberId:x.member_id||null,action:x.action||'',details:x.details||'',deviceName:x.device_name||'',time:x.time}))
     };
     saveLocal();
     setSync('live','Synced (Live)');
     if(!currentMember) renderLogin();
-    else if(currentView !== 'saleinvoice' && !document.getElementById('modalBackdrop')) renderView(currentView);
-  } catch(e){
+    else if(currentView!=='saleinvoice' && currentView!=='expenses' && !document.getElementById('modalBackdrop')) renderView(currentView);
+  }catch(e){
     setSync('warn','Sync paused');
-    console.warn('Pull error:', e.message);
-  } finally {
-    pullBusy = false;
-  }
+  }finally{ pullBusy=false; }
 }
 
 async function pushToSupabase(){
-  if(pushBusy) return;
+  if(!sb || pushBusy) return;
   pushBusy = true;
-  try {
-    if(DB.members.length) await sb.from('members').upsert(DB.members.map(m=>({ id:m.id, name:m.name, pin:m.pin||'', created_at:m.createdAt||new Date().toISOString() })));
-    if(DB.customers.length) await sb.from('customers').upsert(DB.customers.map(c=>({ id:c.id, name:c.name, phone:c.phone||'', address:c.address||'', opening_balance:Number(DB.openingBalances[c.id]||0), created_at:c.createdAt||new Date().toISOString() })));
-    if(DB.products.length) await sb.from('products').upsert(DB.products.map(p=>({ id:p.id, name:p.name, product_type:p.productType||'Box', sale_price:Number(p.salePrice||0), sizes:p.sizes||[], created_at:p.createdAt||new Date().toISOString() })));
-    const cpRows = Object.entries(DB.customerPrices||{}).map(([key,price])=>{ const i=key.indexOf('_'); return { key, customer_id:i>-1?key.slice(0,i):null, product_id:i>-1?key.slice(i+1):null, price:Number(price||0), updated_at:new Date().toISOString() }; });
+  try{
+    if(DB.members.length) await sb.from('members').upsert(DB.members.map(m=>({id:m.id,name:m.name,pin:m.pin||'',created_at:m.createdAt||new Date().toISOString()})));
+    if(DB.customers.length) await sb.from('customers').upsert(DB.customers.map(c=>({id:c.id,name:c.name,phone:c.phone||'',address:c.address||'',opening_balance:Number(DB.openingBalances[c.id]||0),created_at:c.createdAt||new Date().toISOString()})));
+    if(DB.products.length) await sb.from('products').upsert(DB.products.map(p=>({id:p.id,name:p.name,product_type:p.productType||'Box',sale_price:Number(p.salePrice||0),sizes:p.sizes||[],created_at:p.createdAt||new Date().toISOString()})));
+    const cpRows = Object.entries(DB.customerPrices||{}).map(([key,price])=>{const i=key.indexOf('_');return{key,customer_id:i>-1?key.slice(0,i):null,product_id:i>-1?key.slice(i+1):null,price:Number(price||0),updated_at:new Date().toISOString()};});
     if(cpRows.length) await sb.from('customer_prices').upsert(cpRows);
-    if(DB.transactions.length) await sb.from('transactions').upsert(DB.transactions.map(t=>({ id:t.id, bill_no:t.billNo||'', customer_id:t.customerId||null, type:t.type||'in', category:t.category||'sale', amount:Number(t.amount||0), date:(t.date||new Date().toISOString()).slice(0,10), note:t.note||'', items:t.items||[], added_by:t.addedBy||null, device_name:t.deviceName||getDevice() })));
-    if(DB.payments.length) await sb.from('payments').upsert(DB.payments.map(p=>({ id:p.id, customer_id:p.customerId||null, amount:Number(p.amount||0), date:(p.date||new Date().toISOString()).slice(0,10), received_type:p.receivedType||'GPay', note:p.note||'', is_discount:!!p.isDiscount, added_by:p.addedBy||null, created_at:p.createdAt||new Date().toISOString() })));
-    if(DB.activityLog.length) await sb.from('activity_log').upsert(DB.activityLog.slice(0,100).map(l=>({ id:l.id, member_id:l.memberId||null, action:l.action||'', details:l.details||'', device_name:l.deviceName||getDevice(), time:l.time||new Date().toISOString() })));
+    if(DB.transactions.length) await sb.from('transactions').upsert(DB.transactions.map(t=>({id:t.id,bill_no:t.billNo||'',customer_id:t.customerId||null,type:t.type||'in',category:t.category||'sale',amount:Number(t.amount||0),date:(t.date||new Date().toISOString()).slice(0,10),note:t.note||'',items:t.items||[],added_by:t.addedBy||null,device_name:t.deviceName||getDevice()})));
+    if(DB.payments.length) await sb.from('payments').upsert(DB.payments.map(p=>({id:p.id,customer_id:p.customerId||null,amount:Number(p.amount||0),date:(p.date||new Date().toISOString()).slice(0,10),received_type:p.receivedType||'GPay',note:p.note||'',is_discount:!!p.isDiscount,added_by:p.addedBy||null,created_at:p.createdAt||new Date().toISOString()})));
+    if(DB.activityLog.length) await sb.from('activity_log').upsert(DB.activityLog.slice(0,100).map(l=>({id:l.id,member_id:l.memberId||null,action:l.action||'',details:l.details||'',device_name:l.deviceName||getDevice(),time:l.time||new Date().toISOString()})));
     setSync('live','Synced (Live)');
-  } catch(e){
-    setSync('error','Save failed');
-    console.warn('Push error:', e.message);
-  } finally {
-    pushBusy = false;
-  }
+  }catch(e){ setSync('error','Save failed'); }
+  finally{ pushBusy=false; }
 }
 
 function exportJsonBackup(){
   const json = JSON.stringify(DB, null, 2);
+  const blob = new Blob([json], { type:'application/json' });
   const a = document.createElement('a');
-  try {
-    const blob = new Blob([json], { type:'application/json' });
-    const urlApi = (typeof window !== 'undefined' && (window.URL || window.webkitURL));
-    if(urlApi && typeof urlApi.createObjectURL === 'function'){
-      a.href = urlApi.createObjectURL(blob);
-    } else {
-      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
-    }
-  } catch(e){
-    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
-  }
-  a.download = 'hindilist-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hindilist-erp-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* ---------------- Auth & Navigation ---------------- */
 function renderLogin(){
   const el = document.getElementById('memberLoginList');
   el.innerHTML = DB.members.length
-    ? DB.members.map(m=>`<div class="member-row-login" onclick="loginAs('${m.id}')"><div class="avatar">${initials(m.name)}</div><div><strong>${m.name}</strong><div class="muted-small">Click to sign in</div></div></div>`).join('')
+    ? DB.members.map(m=>`<div class="member-row-login" onclick="loginAs('${m.id}')"><div class="avatar">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><div class="muted-small">Click to sign in</div></div></div>`).join('')
     : '<div class="muted-small" style="text-align:center;padding:12px;">No members loaded yet. Add one below.</div>';
 }
 function loginAs(id){
@@ -327,12 +489,20 @@ function logout(){
 function switchView(v){
   currentView = v;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
-  const titles = { dashboard:'Dashboard', saleinvoice:'Sale Estimation', paymentreceived:'Payment Estimation', customers:'Customers', products:'Products', reports:'Reports', members:'Members', devices:'Device History', settings:'Settings & Sync' };
+  const titles = {
+    dashboard:'Dashboard & Reports', saleinvoice:'Sale Estimation', paymentreceived:'Payment Estimation',
+    expenses:'Warehouse Expenses', customers:'Customers', products:'Products',
+    members:'Members', devices:'Device History', settings:'Settings & Sync'
+  };
   document.getElementById('viewTitle').textContent = titles[v] || v;
   renderView(v);
 }
 function renderView(v){
-  const map = { dashboard:renderDashboard, saleinvoice:renderSales, paymentreceived:renderPayments, customers:renderCustomers, products:renderProducts, reports:renderReports, members:renderMembers, devices:renderDevices, settings:renderSettings };
+  const map = {
+    dashboard:renderDashboard, saleinvoice:renderSales, paymentreceived:renderPayments,
+    expenses:renderExpenses, customers:renderCustomers, products:renderProducts,
+    members:renderMembers, devices:renderDevices, settings:renderSettings
+  };
   (map[v] || renderDashboard)();
 }
 function custBal(id){
@@ -342,34 +512,124 @@ function custBal(id){
   return ob + tx - py;
 }
 
+/* ---------------- Dashboard & Reports (Merged + Charts + Clickable Activity) ---------------- */
 function renderDashboard(){
-  const toCollect = DB.customers.reduce((s,c)=>{ const b=custBal(c.id); return s+(b>0?b:0); }, 0);
-  const ym = new Date().toISOString().slice(0,7);
-  const today = new Date().toISOString().slice(0,10);
-  const tSales = DB.transactions.filter(t=>t.category==='sale' && (t.date||'').slice(0,10)===today).reduce((s,t)=>s+t.amount,0);
-  const mSales = DB.transactions.filter(t=>t.category==='sale' && (t.date||'').slice(0,7)===ym).reduce((s,t)=>s+t.amount,0);
-  const pRec = DB.payments.reduce((s,p)=>s+p.amount,0);
-  const recent = DB.transactions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10);
+  const toCollect = DB.customers.reduce((s,c)=>{const b=custBal(c.id);return s+(b>0?b:0);},0);
+  const salesArr = DB.transactions.filter(t=>t.category==='sale');
+  const totalSales = salesArr.reduce((s,t)=>s+t.amount,0);
+  const totalPay = DB.payments.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
+  const totalExp = (DB.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+  const netOut = totalSales - totalPay;
+
+  const prodQty = {};
+  const sizeQty = {};
+  salesArr.forEach(t=>{
+    (t.items||[]).forEach(it=>{
+      const pName = (it.name || 'Other').trim();
+      const sName = (it.size || 'Mix').trim();
+      const q = Number(it.qty)||0;
+      prodQty[pName] = (prodQty[pName]||0) + q;
+      sizeQty[sName] = (sizeQty[sName]||0) + q;
+    });
+  });
+
+  const whTotals = WAREHOUSES.map(w=>({
+    label: w.label,
+    amt: (DB.expenses||[]).filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0)
+  }));
+
+  const feed = [
+    ...salesArr.map(t=>({ kind:'sale', id:t.id, date:t.date||'', label:t.billNo||'Sale Bill', party:(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—', amt:t.amount })),
+    ...DB.payments.map(p=>({ kind:'payment', id:p.id, date:p.date||'', label:'Payment ('+(p.receivedType||'GPay')+')', party:(DB.customers.find(c=>c.id===p.customerId)||{}).name||'—', amt:p.amount })),
+    ...(DB.expenses||[]).map(e=>({ kind:'expense', id:e.id, date:e.date||'', label:e.category||'Expense', party:(WAREHOUSES.find(w=>w.id===e.warehouseId)||{}).label||'Warehouse', amt:e.amount }))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
+
   document.getElementById('contentArea').innerHTML = `
-    <div class="grid grid-3">
-      <div class="card"><div class="stat-label">💰 Total to Collect</div><div class="stat-value green">${fmt(toCollect)}</div></div>
-      <div class="card"><div class="stat-label">📅 Today's Sales</div><div class="stat-value green">${fmt(tSales)}</div></div>
-      <div class="card"><div class="stat-label">📆 This Month's Sales</div><div class="stat-value green">${fmt(mSales)}</div></div>
+    <div class="grid grid-4">
+      <div class="card"><div class="stat-label">Total Sales</div><div class="stat-value green">${fmt(totalSales)}</div></div>
+      <div class="card"><div class="stat-label">Total Payments</div><div class="stat-value blue">${fmt(totalPay)}</div></div>
+      <div class="card"><div class="stat-label">Net Outstanding / To Collect</div><div class="stat-value red">${fmt(netOut)} / ${fmt(toCollect)}</div></div>
+      <div class="card"><div class="stat-label">Total Warehouse Expenses</div><div class="stat-value red">${fmt(totalExp)}</div></div>
     </div>
-    <div class="grid grid-3">
-      <div class="card"><div class="stat-label">💵 Total Payment Received</div><div class="stat-value green">${fmt(pRec)}</div></div>
-      <div class="card"><div class="stat-label">👥 Customers</div><div class="stat-value">${DB.customers.length}</div></div>
-      <div class="card"><div class="stat-label">📦 Products Listed</div><div class="stat-value">${DB.products.length}</div></div>
+
+    <div class="grid grid-4">
+      ${whTotals.map(w=>`<div class="card" style="cursor:pointer;" onclick="switchView('expenses')"><div class="stat-label">${esc(w.label)}</div><div class="stat-value">${fmt(w.amt)}</div></div>`).join('')}
     </div>
+
+    <div class="grid grid-2">
+      <div class="card"><strong>Product-wise Qty Sold (Bar Chart)</strong><div class="chart-box"><canvas id="prodBarChart"></canvas></div></div>
+      <div class="card"><strong>Size-wise Qty Sold (Pie Chart)</strong><div class="chart-box"><canvas id="sizePieChart"></canvas></div></div>
+    </div>
+
+    <div class="card"><strong>Warehouse Expense Breakdown</strong><div class="chart-box" style="height:220px;"><canvas id="expBarChart"></canvas></div></div>
+
     <div class="card">
-      <strong>Recent Activity</strong>
+      <strong>Recent Activity (Click any row to open its tab & record)</strong>
       <table style="margin-top:10px;">
-        <tr><th>Date</th><th>Bill</th><th>Customer</th><th>Amount</th><th>Note</th></tr>
-        ${recent.map(t=>`<tr><td>${(t.date||'').slice(0,10)}</td><td><strong>${t.billNo||'—'}</strong></td><td>${(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—'}</td><td class="amt in">${fmt(t.amount)}</td><td>${t.note||''}</td></tr>`).join('')}
+        <tr><th>Date</th><th>Type / Bill</th><th>Customer / Warehouse</th><th>Amount</th><th>Go</th></tr>
+        ${feed.map(f=>`
+          <tr class="clickable-row" onclick="openActivityTarget('${f.kind}','${f.id}')">
+            <td>${esc((f.date||'').slice(0,10))}</td>
+            <td><span class="tag ${f.kind==='expense'?'exp':'in'}">${esc(f.label)}</span></td>
+            <td>${esc(f.party)}</td>
+            <td class="amt ${f.kind==='expense'?'out':'in'}">${fmt(f.amt)}</td>
+            <td><button class="btn outline small" type="button">Open →</button></td>
+          </tr>`).join('')}
       </table>
     </div>`;
+
+  if(typeof Chart !== 'undefined'){
+    if(chartBarInst) chartBarInst.destroy();
+    if(chartPieInst) chartPieInst.destroy();
+    if(chartExpInst) chartExpInst.destroy();
+
+    const pLabels = Object.keys(prodQty).slice(0,10);
+    chartBarInst = new Chart(document.getElementById('prodBarChart'), {
+      type:'bar',
+      data:{ labels:pLabels.length?pLabels:['No Data'], datasets:[{ label:'Qty', data:pLabels.length?pLabels.map(k=>prodQty[k]):[0], backgroundColor:'#3CA8D1' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+    });
+
+    const sLabels = Object.keys(sizeQty);
+    chartPieInst = new Chart(document.getElementById('sizePieChart'), {
+      type:'pie',
+      data:{ labels:sLabels.length?sLabels:['Mix'], datasets:[{ data:sLabels.length?sLabels.map(k=>sizeQty[k]):[1], backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#6C63FF','#17A2B8'] }] },
+      options:{ responsive:true, maintainAspectRatio:false }
+    });
+
+    chartExpInst = new Chart(document.getElementById('expBarChart'), {
+      type:'bar',
+      data:{ labels:whTotals.map(w=>w.label), datasets:[{ label:'Expenses (₹)', data:whTotals.map(w=>w.amt), backgroundColor:'#D64545' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+    });
+  }
 }
 
+function openActivityTarget(kind, id){
+  if(kind === 'sale'){
+    highlightTxId = id;
+    switchView('saleinvoice');
+  } else if(kind === 'payment'){
+    highlightPayId = id;
+    switchView('paymentreceived');
+  } else if(kind === 'expense'){
+    const exp = (DB.expenses||[]).find(e=>e.id===id);
+    if(exp){ activeWarehouse = exp.warehouseId || WAREHOUSES[0].id; activeExpenseCat = exp.category || EXPENSE_CATEGORIES[0]; }
+    switchView('expenses');
+  }
+}
+
+function requirePin(expectedPin, label){
+  const entered = prompt(`Enter 4-digit PIN to edit ${label}:`);
+  if(entered === null) return false;
+  if(String(entered).trim() !== expectedPin){
+    alert('Wrong PIN! Edit blocked.');
+    return false;
+  }
+  return true;
+}
+
+/* ---------------- Sales + PIN 0000 Edit + OCR + Encrypted Attachment ---------------- */
 function getRateFor(custId, prodId, fallback){
   if(custId && prodId && DB.customerPrices[`${custId}_${prodId}`] !== undefined) return Number(DB.customerPrices[`${custId}_${prodId}`]);
   return Number(fallback||0);
@@ -381,152 +641,166 @@ function renderSales(){
   const totalAmt = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
   document.getElementById('contentArea').innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
         <h3 style="margin:0;">New Sale Invoice</h3>
-        <button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';lastOcrText='';renderSales();">🗑 Clear</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn outline small" style="margin:0;">📎 Read Bill Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handleSaleDocAttach(this.files[0]);this.value='';"></label>
+          <button class="btn outline small" onclick="openReadTextModal()">📄 View Read Text</button>
+          <button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';invoiceDraftDocs=[];renderSales();">🗑 Clear</button>
+        </div>
       </div>
       <div class="row">
         <div><label class="fl">Customer *</label>
           <select id="invCust" onchange="invoiceCustomerId=this.value;refreshRates();">
             <option value="">-- Select Customer --</option>
-            ${DB.customers.map(c=>`<option value="${c.id}" ${c.id===invoiceCustomerId?'selected':''}>${c.name}</option>`).join('')}
+            ${DB.customers.map(c=>`<option value="${c.id}" ${c.id===invoiceCustomerId?'selected':''}>${esc(c.name)}</option>`).join('')}
           </select>
         </div>
         <div><label class="fl">Invoice Date</label><input type="date" id="invDate" value="${invoiceDate}" onchange="invoiceDate=this.value"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;flex-wrap:wrap;gap:8px;">
-        <strong>Items</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="btn outline small" style="margin:0;">📎 Read Bill Image (Free OCR)<input type="file" accept="image/*" class="hidden" onchange="scanBillPhotoOcr(this.files[0]);this.value='';"></label>
-          ${lastOcrText ? `<button class="btn outline small" onclick="openOcrTextModal()">📄 View Read Text</button>` : ''}
-          <button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button>
-        </div>
-      </div>
-      <div id="aiBillStatus" class="muted-small" style="margin-bottom:8px;">No API key needed — attaches image, reads text & numbers in browser.</div>
-      <table>
+      <div id="aiBillStatus" class="muted-small" style="margin-top:8px;"></div>
+      ${invoiceDraftDocs.length ? `<div style="margin-top:6px;">${invoiceDraftDocs.map(id=>{const d=(DB.encryptedDocs||[]).find(x=>x.id===id);return d?`<span class="vault-chip">🔒 ${esc(d.name)} <button type="button" class="btn outline small" style="padding:2px 6px;" onclick="downloadDecryptedDoc('${d.id}')">Decrypt</button></span>`:''}).join('')}</div>` : ''}
+      <table style="margin-top:8px;">
         <tr><th>Product</th><th>Size</th><th>Qty</th><th>Rate (₹)</th><th>Amount</th><th></th></tr>
         ${invoiceItems.map((r,idx)=>`
           <tr>
-            <td><input value="${r.name}" list="prodDL" placeholder="Select or type…" oninput="pickProd(${idx},this.value)"></td>
-            <td><input value="${r.size||'Mix'}" style="width:70px;" oninput="invoiceItems[${idx}].size=this.value;"></td>
-            <td><input type="number" min="1" value="${r.qty}" style="width:75px;" oninput="invoiceItems[${idx}].qty=Number(this.value)||0;renderSales();"></td>
-            <td><input type="number" min="0" value="${r.rate}" style="width:95px;" oninput="invoiceItems[${idx}].rate=Number(this.value)||0;renderSales();"></td>
+            <td><input value="${esc(r.name)}" list="prodDL" placeholder="Select or type…" oninput="pickProd(${idx},this.value)"></td>
+            <td><input value="${esc(r.size||'Mix')}" style="width:74px;" oninput="invoiceItems[${idx}].size=this.value;"></td>
+            <td><input type="number" min="1" value="${r.qty}" style="width:78px;" oninput="invoiceItems[${idx}].qty=Number(this.value)||0;renderSales();"></td>
+            <td><input type="number" min="0" value="${r.rate}" style="width:98px;" oninput="invoiceItems[${idx}].rate=Number(this.value)||0;renderSales();"></td>
             <td class="amt in">${fmt((r.qty||0)*(r.rate||0))}</td>
             <td><button class="btn danger small" onclick="invoiceItems.splice(${idx},1);renderSales();">✕</button></td>
           </tr>`).join('')}
       </table>
-      <datalist id="prodDL">${DB.products.map(p=>`<option value="${p.name}">`).join('')}</datalist>
-      <div style="display:flex;justify-content:flex-end;gap:24px;margin-top:12px;">
-        <div><strong>Total Qty:</strong> ${totalQty}</div>
-        <div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;">${fmt(totalAmt)}</span></div>
+      <datalist id="prodDL">${DB.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
+        <button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button>
+        <div style="display:flex;gap:24px;">
+          <div><strong>Total Qty:</strong> ${totalQty}</div>
+          <div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;">${fmt(totalAmt)}</span></div>
+        </div>
       </div>
       <label class="fl">Note / Remarks</label>
-      <input value="${invoiceNote}" placeholder="Optional" oninput="invoiceNote=this.value">
+      <input value="${esc(invoiceNote)}" placeholder="Optional" oninput="invoiceNote=this.value">
       <div style="display:flex;gap:10px;margin-top:14px;">
         <button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice</button>
         <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save & Print / Bill</button>
       </div>
     </div>
+
     <div class="card">
       <strong>Recent Sales (${sales.length})</strong>
       <table style="margin-top:10px;">
-        <tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Items</th><th>Amount</th></tr>
-        ${sales.slice(0,25).map(t=>`<tr><td>${(t.date||'').slice(0,10)}</td><td><strong>${t.billNo||'—'}</strong></td><td>${(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—'}</td><td>${(t.items||[]).map(i=>i.name+' ×'+i.qty).join(', ')}</td><td class="amt in">${fmt(t.amount)}</td></tr>`).join('')}
+        <tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Items</th><th>Amount</th><th>Docs</th><th>Edit</th></tr>
+        ${sales.slice(0,40).map(t=>`
+          <tr style="${t.id===highlightTxId?'background:#FFF8E1;outline:2px solid var(--warn);':''}">
+            <td>${esc((t.date||'').slice(0,10))}</td>
+            <td><strong>${esc(t.billNo||'—')}</strong></td>
+            <td>${esc((DB.customers.find(c=>c.id===t.customerId)||{}).name||'—')}</td>
+            <td>${(t.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td>
+            <td class="amt in">${fmt(t.amount)}</td>
+            <td>${(t.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
+            <td><button class="btn warn small" onclick="editSaleWithPin('${t.id}')">Edit (PIN)</button></td>
+          </tr>`).join('')}
       </table>
     </div>`;
+  highlightTxId = null;
 }
 
-function parseLinesToItems(rawText){
-  const lines = String(rawText||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-  const parsed = [];
-  for(const line of lines){
-    const lower = line.toLowerCase();
-    if(/total|subtotal|gst|tax|invoice|date|bill|phone|address|thank/.test(lower) && !/\d+\s*(box|pc|pcs|x|×)/i.test(lower)) continue;
-    const matchedProd = DB.products.find(p => {
-      const tokens = p.name.toLowerCase().split(/[\s\-]+/).filter(w => w.length >= 3);
-      return tokens.length && tokens.every(tk => lower.includes(tk));
-    }) || DB.products.find(p => lower.includes(p.name.toLowerCase()));
-
-    const numMatches = [...line.matchAll(/(?:x|×|qty[:\s-]*)?(\d+(?:\.\d+)?)/gi)].map(m=>Number(m[1]));
-    let size = 'Mix';
-    const sm = line.match(/\b(XS|S|M|L|XL|XXL|Free Size|Mix)\b/i);
-    if(sm) size = sm[1];
-
-    let qty = 1, rate = 0;
-    if(numMatches.length >= 2){
-      qty = numMatches[numMatches.length - 2] || 1;
-      rate = numMatches[numMatches.length - 1] || 0;
-      if(rate > 5000 && qty <= 500) rate = 0;
-    } else if(numMatches.length === 1){
-      qty = numMatches[0] || 1;
-    }
-
-    if(matchedProd || /\d/.test(line)){
-      const prodId = matchedProd ? matchedProd.id : '';
-      const name = matchedProd ? matchedProd.name : line.replace(/[^a-zA-Z0-9\s\-]/g,'').trim().slice(0,50);
-      const finalRate = rate > 0 ? rate : (matchedProd ? getRateFor(invoiceCustomerId, prodId, matchedProd.salePrice) : 0);
-      if(name) parsed.push({ id:uid(), productId:prodId, name, size, qty: qty > 0 ? qty : 1, rate: finalRate });
-    }
-  }
-  return parsed;
-}
-
-async function scanBillPhotoOcr(file){
+async function handleSaleDocAttach(file){
   if(!file) return;
   const st = document.getElementById('aiBillStatus');
-  if(st) st.textContent = '⏳ Reading text & numbers from image (0%–100%)…';
-  try {
-    const worker = await Tesseract.createWorker('eng', 1, {
-      logger: m => {
-        if(m.status === 'recognizing text' && st){
-          st.textContent = `⏳ Reading image… ${Math.round((m.progress||0)*100)}%`;
-        }
-      }
-    });
-    const { data } = await worker.recognize(file);
-    await worker.terminate();
-    lastOcrText = (data?.text || '').trim();
-    const items = parseLinesToItems(lastOcrText);
-    if(items.length){
-      invoiceItems = items;
+  if(st) st.textContent = '⏳ Encrypting & reading file…';
+  try{
+    const res = await readImageTextSmart(file);
+    lastReadText = res.text;
+    const docId = await encryptFileToVault(file, 'sale', res.text);
+    invoiceDraftDocs.push(docId);
+    const lines = res.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    if(lines.length){
+      invoiceItems = lines.slice(0,15).map(line=>{
+        const m = DB.products.find(p=>line.toLowerCase().includes(p.name.toLowerCase()));
+        const qtyMatch = line.match(/\b(\d+)\s*(?:box|pc|pcs|qty|x)?\b/i);
+        const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
+        return { id:uid(), productId:m?m.id:'', name:m?m.name:line.slice(0,60), size:'Mix', qty:qty||1, rate:m?getRateFor(invoiceCustomerId,m.id,m.salePrice):0 };
+      });
     }
     renderSales();
     const s2 = document.getElementById('aiBillStatus');
-    if(s2) s2.textContent = items.length
-      ? `✓ Inserted ${items.length} row(s) from image. Check qty/rate or click View Read Text.`
-      : '⚠️ Text read, but no item rows matched. Click View Read Text to copy manually.';
-  } catch(e){
-    if(st) st.textContent = '⚠️ Image read error: ' + e.message;
+    if(s2) s2.textContent = `✓ Encrypted & read via ${res.engine}. Verify rows or click View Read Text.`;
+  }catch(e){
+    if(st) st.textContent = '⚠️ Read error: ' + e.message;
   }
 }
 
-function openOcrTextModal(){
+function openReadTextModal(){
   const bd = document.createElement('div');
   bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
   bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Text Read From Image</h3>
-    <textarea id="ocrBox" rows="10">${lastOcrText}</textarea>
+    <h3 style="margin-top:0;">Text Read From Image / PDF</h3>
+    <textarea id="rtArea" rows="10">${esc(lastReadText)}</textarea>
     <div class="modal-actions">
       <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button>
-      <button class="btn success" onclick="const items=parseLinesToItems(document.getElementById('ocrBox').value);if(items.length){invoiceItems=items;}document.getElementById('modalBackdrop').remove();renderSales();">Re-insert Into Rows</button>
+      <button class="btn success" onclick="applyReadTextToRows()">Re-insert Into Rows</button>
     </div>
   </div>`;
   document.body.appendChild(bd);
+}
+function applyReadTextToRows(){
+  lastReadText = document.getElementById('rtArea').value;
+  const lines = lastReadText.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(lines.length){
+    invoiceItems = lines.map(line=>{
+      const m = DB.products.find(p=>line.toLowerCase().includes(p.name.toLowerCase()));
+      return { id:uid(), productId:m?m.id:'', name:m?m.name:line, size:'Mix', qty:1, rate:m?getRateFor(invoiceCustomerId,m.id,m.salePrice):0 };
+    });
+  }
+  document.getElementById('modalBackdrop')?.remove();
+  renderSales();
+}
+
+function editSaleWithPin(id){
+  if(!requirePin(PIN_SALE_EDIT, 'Sales Invoice')) return;
+  const tx = DB.transactions.find(t=>t.id===id);
+  if(!tx) return;
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">Edit Sale Invoice (${esc(tx.billNo||'')})</h3>
+    <label class="fl">Customer</label>
+    <select id="esCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===tx.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="fl">Date</label><input id="esDate" type="date" value="${esc((tx.date||'').slice(0,10))}">
+    <label class="fl">Total Amount (₹)</label><input id="esAmt" type="number" step="0.01" value="${tx.amount}">
+    <label class="fl">Note</label><input id="esNote" value="${esc(tx.note||'')}">
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
+      <button class="btn success" onclick="saveEditedSale('${id}')">Save Changes</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function saveEditedSale(id){
+  const tx = DB.transactions.find(t=>t.id===id);
+  if(!tx) return;
+  tx.customerId = document.getElementById('esCust').value || null;
+  tx.date = document.getElementById('esDate').value || tx.date;
+  tx.amount = Number(document.getElementById('esAmt').value)||0;
+  tx.note = document.getElementById('esNote').value.trim();
+  logAct('Sale Edited (PIN)', `${tx.billNo} | ₹${tx.amount}`);
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush();
+  renderSales();
 }
 
 function pickProd(idx, val){
   invoiceItems[idx].name = val;
   const p = DB.products.find(x=>x.name.toLowerCase()===val.toLowerCase());
-  if(p){
-    invoiceItems[idx].productId = p.id;
-    invoiceItems[idx].rate = getRateFor(invoiceCustomerId, p.id, p.salePrice);
-    renderSales();
-  }
+  if(p){ invoiceItems[idx].productId=p.id; invoiceItems[idx].rate=getRateFor(invoiceCustomerId,p.id,p.salePrice); renderSales(); }
 }
 function refreshRates(){
   invoiceItems.forEach(r=>{
     const p = DB.products.find(x=>x.id===r.productId || x.name.toLowerCase()===(r.name||'').toLowerCase());
-    if(p){ r.productId = p.id; r.rate = getRateFor(invoiceCustomerId, p.id, p.salePrice); }
+    if(p){ r.productId=p.id; r.rate=getRateFor(invoiceCustomerId,p.id,p.salePrice); }
   });
   renderSales();
 }
@@ -538,37 +812,74 @@ function saveInvoice(openPrint){
   const billNo = 'INV-' + (maxNum + 1);
   const amount = valid.reduce((s,r)=>s+r.qty*r.rate,0);
   valid.forEach(r=>{ if(r.productId) DB.customerPrices[`${invoiceCustomerId}_${r.productId}`] = Number(r.rate); });
-  const tx = { id:uid(), billNo, customerId:invoiceCustomerId, type:'in', category:'sale', amount, date:invoiceDate, note:invoiceNote, items:valid.map(r=>({ productId:r.productId, name:r.name, size:r.size, qty:r.qty, rate:r.rate })), addedBy:currentMember?.id||null, deviceName:getDevice() };
+  const tx = {
+    id:uid(), billNo, customerId:invoiceCustomerId, type:'in', category:'sale', amount,
+    date:invoiceDate, note:invoiceNote, items:valid.map(r=>({productId:r.productId,name:r.name,size:r.size,qty:r.qty,rate:r.rate})),
+    docIds:[...invoiceDraftDocs], addedBy:currentMember?.id||null, deviceName:getDevice()
+  };
   DB.transactions.unshift(tx);
   logAct('Sale Invoice Created', `${billNo} | ₹${amount}`);
   invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
-  invoiceNote = '';
+  invoiceNote = ''; invoiceDraftDocs = [];
   schedulePush();
   renderSales();
   if(openPrint){
     const cust = DB.customers.find(c=>c.id===tx.customerId);
     const w = window.open('','_blank','width=720,height=800');
-    w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>Proforma Invoice — ${tx.billNo}</h2><p><b>To:</b> ${cust?.name||''} | <b>Date:</b> ${tx.date}</p><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tx.items.map(i=>`<tr><td>${i.name} (${i.size})</td><td>${i.qty}</td><td>₹${i.rate}</td><td>₹${(i.qty*i.rate).toFixed(2)}</td></tr>`).join('')}</table><h3>Total: ₹${tx.amount.toFixed(2)}</h3><button onclick="window.print()">Print</button></body></html>`);
+    w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>Proforma Invoice — ${esc(tx.billNo)}</h2><p><b>To:</b> ${esc(cust?.name||'')} | <b>Date:</b> ${esc(tx.date)}</p><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tx.items.map(i=>`<tr><td>${esc(i.name)} (${esc(i.size)})</td><td>${i.qty}</td><td>₹${i.rate}</td><td>₹${(i.qty*i.rate).toFixed(2)}</td></tr>`).join('')}</table><h3>Total: ₹${tx.amount.toFixed(2)}</h3><button onclick="window.print()">Print</button></body></html>`);
     w.document.close();
   }
 }
 
+/* ---------------- Payments + PIN 1234 Edit + OCR + Encrypted Attachment ---------------- */
 function renderPayments(){
-  const total = DB.payments.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
+  const pays = DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total = pays.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
   document.getElementById('contentArea').innerHTML = `
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><div class="stat-label">✅ Total Received</div><div class="stat-value green">${fmt(total)}</div></div>
-      <div style="display:flex;gap:8px;">
-        <label class="btn outline small" style="margin:0;">📎 Attach Payment Photo<input type="file" accept="image/*" class="hidden" onchange="openPaymentModal({note:this.files[0]?.name||''});this.value='';"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="btn outline small" style="margin:0;">📎 Attach Payment Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handlePaymentDocAttach(this.files[0]);this.value='';"></label>
         <button class="btn small" onclick="openPaymentModal({})">+ Add Payment</button>
       </div>
     </div>
     <div class="card">
       <table>
-        <tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Note</th></tr>
-        ${DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>`<tr><td>${(p.date||'').slice(0,10)}</td><td>${(DB.customers.find(c=>c.id===p.customerId)||{}).name||'—'}</td><td class="amt in">${fmt(p.amount)}</td><td><span class="tag in">${p.receivedType||'GPay'}</span></td><td>${p.note||''}</td></tr>`).join('')}
+        <tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Note</th><th>Docs</th><th>Edit</th></tr>
+        ${pays.map(p=>`
+          <tr style="${p.id===highlightPayId?'background:#FFF8E1;outline:2px solid var(--warn);':''}">
+            <td>${esc((p.date||'').slice(0,10))}</td>
+            <td>${esc((DB.customers.find(c=>c.id===p.customerId)||{}).name||'—')}</td>
+            <td class="amt in">${fmt(p.amount)}</td>
+            <td><span class="tag in">${esc(p.receivedType||'GPay')}</span></td>
+            <td>${esc(p.note||'')}</td>
+            <td>${(p.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
+            <td><button class="btn warn small" onclick="editPaymentWithPin('${p.id}')">Edit (PIN)</button></td>
+          </tr>`).join('')}
       </table>
     </div>`;
+  highlightPayId = null;
+}
+
+async function handlePaymentDocAttach(file){
+  if(!file) return;
+  try{
+    const res = await readImageTextSmart(file);
+    const docId = await encryptFileToVault(file, 'payment', res.text);
+    const amtMatch = (res.text||'').replace(/,/g,'').match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/i);
+    const dateMatch = (res.text||'').match(/\b(20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/);
+    const matchedCust = DB.customers.find(c=>(res.text||'').toLowerCase().includes(c.name.toLowerCase()));
+    openPaymentModal({
+      customerId: matchedCust?.id || '',
+      amount: amtMatch ? Number(amtMatch[1]) : '',
+      date: dateMatch ? dateMatch[1].replace(/\//g,'-') : new Date().toISOString().slice(0,10),
+      receivedType: /cash/i.test(res.text)?'Cash':/neft|rtgs|imps/i.test(res.text)?'Bank':'GPay',
+      note: file.name,
+      docIds: [docId]
+    });
+  }catch(e){
+    openPaymentModal({ note:file.name });
+  }
 }
 
 function openPaymentModal(pre){
@@ -577,32 +888,209 @@ function openPaymentModal(pre){
   bd.innerHTML = `<div class="modal">
     <h3 style="margin-top:0;">Verify & Save Payment</h3>
     <label class="fl">Customer *</label>
-    <select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${c.name}</option>`).join('')}</select>
-    <label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" value="${pre.amount||''}">
-    <label class="fl">Date *</label><input id="pmDate" type="date" value="${pre.date||new Date().toISOString().slice(0,10)}">
-    <label class="fl">Mode</label><select id="pmType"><option ${pre.receivedType==='GPay'?'selected':''}>GPay</option><option ${pre.receivedType==='Cash'?'selected':''}>Cash</option><option ${pre.receivedType==='Other'?'selected':''}>Other</option></select>
-    <label class="fl">Note</label><input id="pmNote" value="${pre.note||''}">
+    <select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" step="0.01" value="${pre.amount||''}">
+    <label class="fl">Date *</label><input id="pmDate" type="date" value="${esc(pre.date||new Date().toISOString().slice(0,10))}">
+    <label class="fl">Mode</label><select id="pmType"><option ${pre.receivedType==='GPay'?'selected':''}>GPay</option><option ${pre.receivedType==='Cash'?'selected':''}>Cash</option><option ${pre.receivedType==='Bank'?'selected':''}>Bank</option><option ${pre.receivedType==='Other'?'selected':''}>Other</option></select>
+    <label class="fl">Note</label><input id="pmNote" value="${esc(pre.note||'')}">
     <div class="modal-actions">
       <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="savePayment()">Confirm & Save</button>
+      <button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm & Save</button>
     </div>
   </div>`;
   document.body.appendChild(bd);
 }
-function savePayment(){
+function savePayment(docIds=[]){
   const customerId = document.getElementById('pmCust').value;
   const amount = Number(document.getElementById('pmAmt').value)||0;
   const date = document.getElementById('pmDate').value;
   const receivedType = document.getElementById('pmType').value;
   const note = document.getElementById('pmNote').value.trim();
   if(!customerId || amount<=0) return alert('Select customer and valid amount');
-  DB.payments.unshift({ id:uid(), customerId, amount, date, receivedType, note, isDiscount:false, addedBy:currentMember?.id||null, createdAt:new Date().toISOString() });
+  DB.payments.unshift({ id:uid(), customerId, amount, date, receivedType, note, isDiscount:false, docIds, addedBy:currentMember?.id||null, createdAt:new Date().toISOString() });
   logAct('Payment Received', `₹${amount} (${receivedType})`);
   document.getElementById('modalBackdrop')?.remove();
   schedulePush();
   renderPayments();
 }
 
+function editPaymentWithPin(id){
+  if(!requirePin(PIN_PAYMENT_EDIT, 'Payment Record')) return;
+  const p = DB.payments.find(x=>x.id===id);
+  if(!p) return;
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">Edit Payment Record</h3>
+    <label class="fl">Customer</label>
+    <select id="epCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===p.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="fl">Amount (₹)</label><input id="epAmt" type="number" step="0.01" value="${p.amount}">
+    <label class="fl">Date</label><input id="epDate" type="date" value="${esc((p.date||'').slice(0,10))}">
+    <label class="fl">Mode</label><input id="epType" value="${esc(p.receivedType||'GPay')}">
+    <label class="fl">Note</label><input id="epNote" value="${esc(p.note||'')}">
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
+      <button class="btn success" onclick="saveEditedPayment('${id}')">Save Changes</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function saveEditedPayment(id){
+  const p = DB.payments.find(x=>x.id===id);
+  if(!p) return;
+  p.customerId = document.getElementById('epCust').value || null;
+  p.amount = Number(document.getElementById('epAmt').value)||0;
+  p.date = document.getElementById('epDate').value || p.date;
+  p.receivedType = document.getElementById('epType').value.trim() || 'GPay';
+  p.note = document.getElementById('epNote').value.trim();
+  logAct('Payment Edited (PIN)', `₹${p.amount}`);
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush();
+  renderPayments();
+}
+
+/* ---------------- Warehouse Expenses ERP Tab ---------------- */
+function renderExpenses(){
+  DB.expenses = DB.expenses || [];
+  DB.transportRates = DB.transportRates || [];
+  const whRows = DB.expenses.filter(e=>e.warehouseId===activeWarehouse);
+  const whTotal = whRows.reduce((s,e)=>s+Number(e.amount||0),0);
+  const catRows = whRows.filter(e=>e.category===activeExpenseCat);
+
+  let extraFieldsHtml = '';
+  if(activeExpenseCat === 'Staff/Labour Salary'){
+    extraFieldsHtml = `
+      <div class="row">
+        <div><label class="fl">Staff / Labour Name</label><input id="exStaff" placeholder="Name"></div>
+        <div><label class="fl">Monthly Salary Amt (₹)</label><input id="exSal" type="number" step="0.01"></div>
+        <div><label class="fl">Days Worked</label><input id="exDays" type="number"></div>
+        <div><label class="fl">Absent Days</label><input id="exAbs" type="number"></div>
+      </div>`;
+  } else if(activeExpenseCat === 'Porter / Tempo Charges'){
+    extraFieldsHtml = `
+      <div class="row">
+        <div><label class="fl">Invoice No.</label><input id="exInvNo" placeholder="INV-..."></div>
+        <div><label class="fl">Customer Name</label><input id="exCustName" placeholder="Customer"></div>
+      </div>`;
+  } else if(activeExpenseCat === 'Transport Unloading Charge'){
+    extraFieldsHtml = `
+      <div class="row">
+        <div><label class="fl">Transport Name</label><input id="exTrans" list="transDL" placeholder="Transport name"></div>
+        <div><label class="fl">Qty (Boxes)</label><input id="exQty" type="number" oninput="calcTransportRate()"></div>
+        <div><label class="fl">Rate per Box (₹)</label><input id="exRateBox" type="number" step="0.01" oninput="calcTransportRate()"></div>
+      </div>
+      <datalist id="transDL">${DB.transportRates.map(r=>`<option value="${esc(r.transportName)}">`).join('')}</datalist>`;
+  } else if(activeExpenseCat === 'Other Warehouse Expense'){
+    extraFieldsHtml = `<div><label class="fl">Expense Name</label><input id="exOtherName" placeholder="Specify expense name"></div>`;
+  }
+
+  document.getElementById('contentArea').innerHTML = `
+    <div class="subtabs">
+      ${WAREHOUSES.map(w=>{
+        const tot = DB.expenses.filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0);
+        return `<button class="subtab-btn ${w.id===activeWarehouse?'active':''}" onclick="activeWarehouse='${w.id}';renderExpenses();">
+          <div>${esc(w.label)}</div>
+          <div style="font-size:13px;opacity:.88;margin-top:4px;">${fmt(tot)}</div>
+        </button>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>${esc(WAREHOUSES.find(w=>w.id===activeWarehouse)?.label||'')} — Total: <span class="amt out">${fmt(whTotal)}</span></strong>
+        <label class="btn outline small" style="margin:0;">🔒 Attach & Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label>
+      </div>
+      <div class="exp-cats">
+        ${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}
+      </div>
+      ${extraFieldsHtml}
+      <div class="row">
+        <div><label class="fl">Date *</label><input id="exDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div><label class="fl">Amount (₹) *</label><input id="exAmt" type="number" step="0.01"></div>
+        <div><label class="fl">Remark</label><input id="exRemark" placeholder="Optional remark"></div>
+      </div>
+      <div id="exDocStatus" class="muted-small" style="margin-top:6px;"></div>
+      <button class="btn success" style="margin-top:12px;" onclick="saveExpenseRecord()">+ Save ${esc(activeExpenseCat)}</button>
+    </div>
+
+    <div class="card">
+      <strong>Entries — ${esc(activeExpenseCat)} (${catRows.length})</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Date</th><th>Details</th><th>Amount</th><th>Remark</th><th>Docs</th><th>Delete</th></tr>
+        ${catRows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`
+          <tr>
+            <td>${esc(e.date||'')}</td>
+            <td>${esc(e.meta||'—')}</td>
+            <td class="amt out">${fmt(e.amount)}</td>
+            <td>${esc(e.remark||'')}</td>
+            <td>${(e.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
+            <td><button class="btn danger small" onclick="deleteExpense('${e.id}')">✕</button></td>
+          </tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="card">
+      <strong>Saved Transport Rates (Future Records)</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Transport Name</th><th>Last Rate / Box</th><th>Last Qty</th><th>Date</th></tr>
+        ${DB.transportRates.slice(0,25).map(r=>`<tr><td>${esc(r.transportName)}</td><td class="amt in">${fmt(r.ratePerBox)}</td><td>${r.qty}</td><td>${esc(r.date||'')}</td></tr>`).join('')}
+      </table>
+    </div>`;
+}
+
+let pendingExpenseDocIds = [];
+async function attachExpenseDoc(file){
+  if(!file) return;
+  const res = await readImageTextSmart(file);
+  const id = await encryptFileToVault(file, 'expense', res.text);
+  pendingExpenseDocIds.push(id);
+  const st = document.getElementById('exDocStatus');
+  if(st) st.textContent = `🔒 Encrypted & attached: ${file.name} (${res.engine})`;
+}
+function calcTransportRate(){
+  const q = Number(document.getElementById('exQty')?.value)||0;
+  const r = Number(document.getElementById('exRateBox')?.value)||0;
+  if(q>0 && r>0) document.getElementById('exAmt').value = (q*r).toFixed(2);
+}
+function saveExpenseRecord(){
+  const date = document.getElementById('exDate').value || new Date().toISOString().slice(0,10);
+  const amount = Number(document.getElementById('exAmt').value)||0;
+  const remark = document.getElementById('exRemark').value.trim();
+  if(amount<=0) return alert('Enter a valid amount');
+  let meta = '';
+  if(activeExpenseCat === 'Staff/Labour Salary'){
+    const staff = document.getElementById('exStaff')?.value.trim()||'';
+    const sal = document.getElementById('exSal')?.value||'';
+    const days = document.getElementById('exDays')?.value||'';
+    const abs = document.getElementById('exAbs')?.value||'';
+    meta = `Staff: ${staff} | Sal: ₹${sal} | Worked: ${days}d | Absent: ${abs}d`;
+  } else if(activeExpenseCat === 'Porter / Tempo Charges'){
+    meta = `Inv: ${document.getElementById('exInvNo')?.value.trim()||'-'} | Cust: ${document.getElementById('exCustName')?.value.trim()||'-'}`;
+  } else if(activeExpenseCat === 'Transport Unloading Charge'){
+    const transportName = document.getElementById('exTrans')?.value.trim()||'';
+    const qty = Number(document.getElementById('exQty')?.value)||0;
+    const ratePerBox = Number(document.getElementById('exRateBox')?.value)||0;
+    meta = `Transport: ${transportName} | Qty: ${qty} | Rate/Box: ₹${ratePerBox}`;
+    if(transportName){
+      DB.transportRates.unshift({ id:uid(), transportName, qty, ratePerBox, date });
+    }
+  } else if(activeExpenseCat === 'Other Warehouse Expense'){
+    meta = document.getElementById('exOtherName')?.value.trim()||'Other';
+  }
+  DB.expenses.unshift({ id:uid(), warehouseId:activeWarehouse, category:activeExpenseCat, date, amount, remark, meta, docIds:[...pendingExpenseDocIds], addedBy:currentMember?.id||null });
+  pendingExpenseDocIds = [];
+  logAct('Expense Added', `${activeExpenseCat} | ₹${amount}`);
+  schedulePush();
+  renderExpenses();
+}
+function deleteExpense(id){
+  if(!confirm('Delete this expense entry?')) return;
+  DB.expenses = DB.expenses.filter(e=>e.id!==id);
+  schedulePush();
+  renderExpenses();
+}
+
+/* ---------------- Customers, Products, Members (with Delete), Devices, Settings ---------------- */
 function renderCustomers(){
   document.getElementById('contentArea').innerHTML = `
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
@@ -613,9 +1101,7 @@ function renderCustomers(){
       <table>
         <tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>
         ${DB.customers.map(c=>`<tr>
-          <td><strong>${c.name}</strong></td>
-          <td>${c.phone||'—'}</td>
-          <td>${fmt(DB.openingBalances[c.id]||0)}</td>
+          <td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'—')}</td><td>${fmt(DB.openingBalances[c.id]||0)}</td>
           <td class="amt in">${fmt(custBal(c.id))}</td>
           <td style="display:flex;gap:6px;">
             <button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button>
@@ -632,14 +1118,11 @@ function openCustomerModal(id){
   bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
   bd.innerHTML = `<div class="modal">
     <h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3>
-    <label class="fl">Name *</label><input id="cmName" value="${c?c.name:''}">
-    <label class="fl">Phone</label><input id="cmPhone" value="${c?c.phone:''}">
-    <label class="fl">Address</label><input id="cmAddr" value="${c?c.address:''}">
+    <label class="fl">Name *</label><input id="cmName" value="${esc(c?c.name:'')}">
+    <label class="fl">Phone</label><input id="cmPhone" value="${esc(c?c.phone:'')}">
+    <label class="fl">Address</label><input id="cmAddr" value="${esc(c?c.address:'')}">
     <label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}">
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="saveCustomer('${id||''}')">Save</button>
-    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveCustomer('${id||''}')">Save</button></div>
   </div>`;
   document.body.appendChild(bd);
 }
@@ -649,31 +1132,17 @@ async function saveCustomer(id){
   const phone = document.getElementById('cmPhone').value.trim();
   const address = document.getElementById('cmAddr').value.trim();
   const ob = Number(document.getElementById('cmOb').value)||0;
-  if(id){
-    const c = DB.customers.find(x=>x.id===id);
-    if(c){ c.name=name; c.phone=phone; c.address=address; }
-    DB.openingBalances[id] = ob;
-    logAct('Customer Updated', name);
-  } else {
-    const nid = uid();
-    DB.customers.push({ id:nid, name, phone, address, createdAt:new Date().toISOString() });
-    DB.openingBalances[nid] = ob;
-    logAct('Customer Added', name);
-  }
+  if(id){ const c=DB.customers.find(x=>x.id===id); if(c){c.name=name;c.phone=phone;c.address=address;} DB.openingBalances[id]=ob; }
+  else { const nid=uid(); DB.customers.push({id:nid,name,phone,address,createdAt:new Date().toISOString()}); DB.openingBalances[nid]=ob; }
   document.getElementById('modalBackdrop')?.remove();
-  schedulePush();
-  renderCustomers();
+  schedulePush(); renderCustomers();
 }
 async function deleteCustomer(id){
   const c = DB.customers.find(x=>x.id===id);
   if(!confirm(`Delete customer "${c?.name||id}"?`)) return;
-  DB.customers = DB.customers.filter(x=>x.id!==id);
-  delete DB.openingBalances[id];
-  saveLocal();
-  try { await sb.from('customers').delete().eq('id', id); } catch(e){}
-  logAct('Customer Deleted', c?.name||id);
-  schedulePush();
-  renderCustomers();
+  DB.customers = DB.customers.filter(x=>x.id!==id); delete DB.openingBalances[id];
+  saveLocal(); try{ await sb.from('customers').delete().eq('id',id); }catch(_){}
+  schedulePush(); renderCustomers();
 }
 
 function renderProducts(){
@@ -686,97 +1155,114 @@ function renderProducts(){
       <table>
         <tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>
         ${DB.products.map((p,i)=>`<tr>
-          <td style="white-space:nowrap;">
-            <button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button>
-            <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button>
-          </td>
-          <td><strong>${p.name}</strong></td>
-          <td>${p.productType||'Box'}</td>
-          <td>${(p.sizes||[]).join(', ')}</td>
+          <td><button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button> <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button></td>
+          <td><strong>${esc(p.name)}</strong></td><td>${esc(p.productType||'Box')}</td><td>${esc((p.sizes||[]).join(', '))}</td>
           <td class="amt in">${fmt(p.salePrice)}</td>
-          <td style="display:flex;gap:6px;">
-            <button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button>
-            <button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button>
-          </td>
+          <td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button></td>
         </tr>`).join('')}
       </table>
     </div>`;
 }
-function moveProduct(id, dir){
-  const i = DB.products.findIndex(x=>x.id===id);
-  const j = i + dir;
-  if(i < 0 || j < 0 || j >= DB.products.length) return;
-  const tmp = DB.products[i]; DB.products[i] = DB.products[j]; DB.products[j] = tmp;
-  saveLocal();
-  renderProducts();
+function moveProduct(id,dir){
+  const i=DB.products.findIndex(x=>x.id===id), j=i+dir;
+  if(i<0||j<0||j>=DB.products.length) return;
+  const tmp=DB.products[i]; DB.products[i]=DB.products[j]; DB.products[j]=tmp;
+  saveLocal(); renderProducts();
 }
 function openProductModal(id){
   const p = id ? DB.products.find(x=>x.id===id) : null;
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">${p?'Edit Product':'Add Product'}</h3>
-    <label class="fl">Name *</label><input id="prName" value="${p?p.name:''}">
-    <label class="fl">Type</label><input id="prType" value="${p?p.productType:'Box'}">
-    <label class="fl">Sizes (comma separated)</label><input id="prSizes" value="${p?(p.sizes||[]).join(', '):'XS, S, M, L, XL'}">
-    <label class="fl">Sale Price (₹)</label><input id="prPrice" type="number" step="0.01" value="${p?p.salePrice:0}">
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="saveProduct('${id||''}')">Save</button>
-    </div>
-  </div>`;
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">${p?'Edit Product':'Add Product'}</h3><label class="fl">Name *</label><input id="prName" value="${esc(p?p.name:'')}"><label class="fl">Type</label><input id="prType" value="${esc(p?p.productType:'Box')}"><label class="fl">Sizes</label><input id="prSizes" value="${esc(p?(p.sizes||[]).join(', '):'XS, S, M, L, XL')}"><label class="fl">Sale Price (₹)</label><input id="prPrice" type="number" step="0.01" value="${p?p.salePrice:0}"><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveProduct('${id||''}')">Save</button></div></div>`;
   document.body.appendChild(bd);
 }
 function saveProduct(id){
-  const name = document.getElementById('prName').value.trim();
-  if(!name) return alert('Enter product name');
-  const productType = document.getElementById('prType').value.trim() || 'Box';
-  const sizes = document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
-  const salePrice = Number(document.getElementById('prPrice').value)||0;
-  if(id){
-    const p = DB.products.find(x=>x.id===id);
-    if(p){ p.name=name; p.productType=productType; p.sizes=sizes; p.salePrice=salePrice; }
-    logAct('Product Updated', name);
-  } else {
-    DB.products.push({ id:uid(), name, productType, sizes, salePrice, createdAt:new Date().toISOString() });
-    logAct('Product Added', name);
-  }
-  document.getElementById('modalBackdrop')?.remove();
-  schedulePush();
-  renderProducts();
+  const name=document.getElementById('prName').value.trim(); if(!name) return alert('Enter name');
+  const productType=document.getElementById('prType').value.trim()||'Box';
+  const sizes=document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const salePrice=Number(document.getElementById('prPrice').value)||0;
+  if(id){ const p=DB.products.find(x=>x.id===id); if(p){p.name=name;p.productType=productType;p.sizes=sizes;p.salePrice=salePrice;} }
+  else DB.products.push({id:uid(),name,productType,sizes,salePrice,createdAt:new Date().toISOString()});
+  document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderProducts();
 }
 async function deleteProduct(id){
-  const p = DB.products.find(x=>x.id===id);
-  if(!confirm(`Delete product "${p?.name||id}"?`)) return;
-  DB.products = DB.products.filter(x=>x.id!==id);
-  saveLocal();
-  try { await sb.from('products').delete().eq('id', id); } catch(e){}
-  logAct('Product Deleted', p?.name||id);
-  schedulePush();
-  renderProducts();
+  const p=DB.products.find(x=>x.id===id); if(!confirm(`Delete product "${p?.name||id}"?`)) return;
+  DB.products=DB.products.filter(x=>x.id!==id); saveLocal(); try{await sb.from('products').delete().eq('id',id);}catch(_){}
+  schedulePush(); renderProducts();
 }
 
-function renderReports(){
-  const totalSales = DB.transactions.filter(t=>t.category==='sale').reduce((s,t)=>s+t.amount,0);
-  const totalPay = DB.payments.reduce((s,p)=>s+p.amount,0);
-  document.getElementById('contentArea').innerHTML = `<div class="grid grid-3"><div class="card"><div class="stat-label">Total Sales</div><div class="stat-value green">${fmt(totalSales)}</div></div><div class="card"><div class="stat-label">Total Payments</div><div class="stat-value green">${fmt(totalPay)}</div></div><div class="card"><div class="stat-label">Net Outstanding</div><div class="stat-value red">${fmt(totalSales - totalPay)}</div></div></div>`;
-}
 function renderMembers(){
-  document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Members (${DB.members.length})</strong><table style="margin-top:10px;"><tr><th>Name</th><th>Joined</th></tr>${DB.members.map(m=>`<tr><td>${m.name}</td><td>${(m.createdAt||'').slice(0,10)}</td></tr>`).join('')}</table></div>`;
-}
-function renderDevices(){
-  document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Activity & Device History</strong><table style="margin-top:10px;"><tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>${DB.activityLog.slice(0,150).map(l=>`<tr><td>${new Date(l.time).toLocaleString('en-IN')}</td><td>${(DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown'}</td><td>${l.action}</td><td>${l.details||''}</td><td>${l.deviceName||''}</td></tr>`).join('')}</table></div>`;
-}
-function renderSettings(){
   document.getElementById('contentArea').innerHTML = `
-    <div class="card"><strong>System</strong><p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${getDevice()}</strong></p>
-      <button class="btn outline small" onclick="this.textContent='Pulling…';pullFromSupabase(true).finally(()=>this.textContent='🔄 Pull latest now');">🔄 Pull latest now</button>
-      <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Members (${DB.members.length})</strong>
+      <button class="btn small" onclick="addMemberPrompt()">+ Add Member</button>
     </div>
-    <div class="card"><strong>📥 Backups</strong><br><br>
-      <button class="btn outline small" onclick="exportJsonBackup()">Export JSON</button>
+    <div class="card">
+      <table>
+        <tr><th>Name</th><th>Joined</th><th>Action</th></tr>
+        ${DB.members.map(m=>`<tr>
+          <td><strong>${esc(m.name)}</strong></td>
+          <td>${esc((m.createdAt||'').slice(0,10))}</td>
+          <td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td>
+        </tr>`).join('')}
+      </table>
     </div>`;
 }
+function addMemberPrompt(){
+  const name = prompt('Enter new member name:');
+  if(!name || !name.trim()) return;
+  DB.members.push({ id:uid(), name:name.trim(), pin:'', createdAt:new Date().toISOString() });
+  logAct('Member Added', name.trim());
+  schedulePush(); renderMembers();
+}
+async function deleteMember(id){
+  const m = DB.members.find(x=>x.id===id);
+  if(!m) return;
+  if(DB.members.length <= 1) return alert('At least one member must remain.');
+  if(!confirm(`Delete member "${m.name}"?`)) return;
+  DB.members = DB.members.filter(x=>x.id!==id);
+  saveLocal();
+  try{ await sb.from('members').delete().eq('id',id); }catch(_){}
+  logAct('Member Deleted', m.name);
+  schedulePush();
+  renderMembers();
+}
+
+function renderDevices(){
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card"><strong>Activity & Device History</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>
+        ${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(new Date(l.time).toLocaleString('en-IN'))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}
+      </table>
+    </div>`;
+}
+
+function renderSettings(){
+  const key = localStorage.getItem(GEMINI_KEY)||'';
+  const docs = DB.encryptedDocs || [];
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card"><strong>System</strong>
+      <p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${esc(getDevice())}</strong> | Edit PINs: Sales <code>0000</code>, Payments <code>1234</code></p>
+      <button class="btn outline small" onclick="pullFromSupabase(true)">🔄 Pull latest now</button>
+      <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
+      <button class="btn outline small" onclick="exportJsonBackup()">📥 Export JSON</button>
+    </div>
+    <div class="card"><strong>🤖 AI Vision Key (Optional — Preprocessed Tesseract works free without key)</strong>
+      <label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label>
+      <input id="gk" type="password" value="${esc(key)}" placeholder="Paste API key">
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button>
+        <button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button>
+      </div>
+    </div>
+    <div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong>
+      <table style="margin-top:10px;">
+        <tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>
+        ${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc((d.createdAt||'').slice(0,10))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt & Download</button></td></tr>`).join('')}
+      </table>
+    </div>`;
+}
+
 function handleGlobalSearch(q){
   if(!q) return;
   const match = DB.customers.find(c=>c.name.toLowerCase().includes(q.toLowerCase()));
@@ -785,90 +1271,18 @@ function handleGlobalSearch(q){
 
 renderLogin();
 pullFromSupabase(true);
-sb.channel('hl-clean').on('postgres_changes',{ event:'*', schema:'public' }, ()=>{
-  clearTimeout(rtTimer);
-  rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
-}).subscribe();
+if(sb){
+  sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{
+    clearTimeout(rtTimer);
+    rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
+  }).subscribe();
+}
 setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
 </script>
-  <!-- ADD-ON START: Second view / OCR Lab (safe to append before </body>) -->
-<script>
-(function () {
-  if (window.__HL_ADDON_V2__) return;
-  window.__HL_ADDON_V2__ = true;
-
-  // 1. Add a "2nd Page (OCR Lab)" button to the sidebar if present
-  const nav = document.querySelector('.sidebar .nav');
-  const content = document.getElementById('contentArea');
-  const titleEl = document.getElementById('viewTitle');
-  if (!nav || !content) return;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.dataset.view = 'ocrlab2';
-  btn.textContent = '🧪 2nd Page (OCR Lab)';
-  btn.onclick = function () {
-    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (titleEl) titleEl.textContent = 'OCR Lab (Page 2)';
-
-    content.innerHTML = `
-      <div class="card">
-        <h3 style="margin-top:0;">Second Page — Clean OCR & Row Sender</h3>
-        <p class="muted-small">Upload a bill photo, preview cleaned text, edit lines, and send straight into Sale Estimation.</p>
-        <input type="file" id="labFile" accept="image/*">
-        <div id="labStatus" class="muted-small" style="margin-top:8px;"></div>
-        <textarea id="labText" rows="8" style="margin-top:10px;" placeholder="Nitrile M 100
-Latex PF S 10"></textarea>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn" id="labSendBtn" type="button">Send Lines to Sale Estimation</button>
-        </div>
-      </div>
-    `;
-
-    const fileInput = document.getElementById('labFile');
-    const statusEl = document.getElementById('labStatus');
-    const textEl = document.getElementById('labText');
-
-    fileInput.addEventListener('change', async function () {
-      const f = fileInput.files && fileInput.files[0];
-      if (!f) return;
-      if (typeof Tesseract === 'undefined') {
-        statusEl.textContent = 'Tesseract is not loaded on this page.';
-        return;
-      }
-      statusEl.textContent = 'Reading image...';
-      try {
-        const res = await Tesseract.recognize(f, 'eng');
-        textEl.value = (res && res.data && res.data.text) ? res.data.text.trim() : '';
-        statusEl.textContent = 'Done. Edit any wrong words above, then click Send.';
-      } catch (err) {
-        statusEl.textContent = 'OCR error: ' + (err && err.message ? err.message : err);
-      }
-    });
-
-    document.getElementById('labSendBtn').addEventListener('click', function () {
-      const lines = textEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) return alert('No lines to send.');
-      if (Array.isArray(window.invoiceItems) && typeof window.uid === 'function') {
-        window.invoiceItems = lines.map(line => ({
-          id: window.uid(),
-          productId: '',
-          name: line,
-          size: 'Mix',
-          qty: 1,
-          rate: 0
-        }));
-      }
-      if (typeof window.switchView === 'function') {
-        window.switchView('saleinvoice');
-      }
-    });
-  };
-
-  nav.appendChild(btn);
-})();
-</script>
-<!-- ADD-ON END -->
 </body>
 </html>
+'''
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html_code.strip())
+print("Wrote index.html, bytes:", len(html_code.strip()))
