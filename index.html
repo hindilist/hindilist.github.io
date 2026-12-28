@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hindi List — ERP & Credit Ledger</title>
+<title>HindiList (Demo) — ERP & Credit Ledger</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -17,13 +17,13 @@
 *{box-sizing:border-box;}
 body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);}
 .app{display:flex;min-height:100vh;}
-.sidebar{width:236px;background:var(--primary-dark);color:#fff;display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar{width:248px;background:var(--primary-dark);color:#fff;display:flex;flex-direction:column;flex-shrink:0;}
 .brand{display:flex;align-items:center;gap:10px;padding:18px;border-bottom:1px solid rgba(255,255,255,0.12);}
 .brand-logo{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;}
-.brand-name{font-size:17px;font-weight:700;}
+.brand-name{font-size:16.5px;font-weight:700;}
 .brand-sub{font-size:10px;color:#9FC4D6;}
 .nav{flex:1;padding:12px 8px;overflow:auto;}
-.nav button{width:100%;text-align:left;background:none;border:none;color:#CFE3EC;padding:10px 13px;border-radius:8px;font-size:13.5px;cursor:pointer;margin-bottom:4px;display:flex;align-items:center;gap:9px;}
+.nav button{width:100%;text-align:left;background:none;border:none;color:#CFE3EC;padding:10px 13px;border-radius:8px;font-size:13px;cursor:pointer;margin-bottom:4px;display:flex;align-items:center;gap:9px;line-height:1.25;}
 .nav button:hover{background:rgba(255,255,255,0.08);}
 .nav button.active{background:var(--accent);color:#fff;font-weight:600;}
 .sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;color:#9FC4D6;}
@@ -32,7 +32,7 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color
 
 .main{flex:1;display:flex;flex-direction:column;min-width:0;}
 .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-.topbar h1{font-size:18px;margin:0;}
+.topbar h1{font-size:16.5px;margin:0;}
 .content{padding:22px;flex:1;overflow:auto;}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;}
 .grid{display:grid;gap:14px;}
@@ -40,7 +40,7 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color
 .grid-3{grid-template-columns:repeat(3,1fr);}
 .grid-2{grid-template-columns:repeat(2,1fr);}
 .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-.stat-value{font-size:22px;font-weight:700;}
+.stat-value{font-size:21px;font-weight:700;}
 .stat-value.green{color:var(--success);}
 .stat-value.red{color:var(--danger);}
 .stat-value.blue{color:var(--primary);}
@@ -114,14 +114,14 @@ tr:hover td{background:#F8FBFC;}
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
     <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:22px;">HL</div>
-    <h2 style="text-align:center;margin:0 0 4px;">Hindi List ERP</h2>
-    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales &amp; Warehouse ERP</p>
+    <h2 style="text-align:center;margin:0 0 4px;">HindiList (Demo)</h2>
+    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales & Warehouse ERP</p>
     <div id="memberLoginList"></div>
     <button class="btn outline" style="width:100%;margin-top:8px;" onclick="document.getElementById('addMemberForm').classList.toggle('hidden')">+ Add Member</button>
     <div id="addMemberForm" class="hidden">
       <label class="fl">Member Name</label>
       <input id="newMemberName" placeholder="e.g. Ronak">
-      <button class="btn" style="width:100%;margin-top:10px;" onclick="createMemberLogin()">Create &amp; Sign In</button>
+      <button class="btn" style="width:100%;margin-top:10px;" onclick="createMemberLogin()">Create & Sign In</button>
     </div>
   </div>
 </div>
@@ -131,20 +131,19 @@ tr:hover td{background:#F8FBFC;}
     <div class="brand">
       <div class="brand-logo">HL</div>
       <div>
-        <div class="brand-name">Hindi List</div>
-        <div class="brand-sub">ERP &amp; Credit Ledger</div>
+        <div class="brand-name">HindiList (Demo)</div>
+        <div class="brand-sub">ERP & Credit Ledger</div>
       </div>
     </div>
     <div class="nav">
-      <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard &amp; Reports</button>
+      <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard & Reports (Demo)</button>
       <button data-view="saleinvoice" onclick="switchView('saleinvoice')">🧾 Sale Estimation</button>
       <button data-view="paymentreceived" onclick="switchView('paymentreceived')">💰 Payment Estimation</button>
       <button data-view="expenses" onclick="switchView('expenses')">🏭 Warehouse Expenses</button>
       <button data-view="customers" onclick="switchView('customers')">👥 Customers</button>
       <button data-view="products" onclick="switchView('products')">📦 Products</button>
-      <button data-view="members" onclick="switchView('members')">🧑‍🤝‍🧑 Members</button>
-      <button data-view="devices" onclick="switchView('devices')">💻 Device History</button>
-      <button data-view="settings" onclick="switchView('settings')">⚙️ Settings &amp; Sync</button>
+      <button data-view="members" onclick="switchView('members')">🧑‍🤝‍🧑 Members & Device History</button>
+      <button data-view="settings" onclick="switchView('settings')">⚙️ Settings & Sync</button>
     </div>
     <div class="sidebar-footer">
       <div class="member-pill">
@@ -160,7 +159,7 @@ tr:hover td{background:#F8FBFC;}
 
   <div class="main">
     <div class="topbar">
-      <h1 id="viewTitle">Dashboard &amp; Reports</h1>
+      <h1 id="viewTitle">Dashboard & Reports only for Learning & nothing to do with actual scenario</h1>
       <div style="display:flex;align-items:center;gap:12px;">
         <input id="globalSearch" placeholder="🔍 Search customers, invoices, expenses..." style="width:260px;" oninput="handleGlobalSearch(this.value)">
         <span class="muted-small" style="cursor:pointer;" onclick="switchView('settings')">
@@ -174,7 +173,7 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-28 erp-suite-v4';
+const APP_BUILD = '2026-12-28 erp-suite-v5';
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
@@ -246,7 +245,7 @@ let pullBusy = false, pushBusy = false, lastPullAt = 0, rtTimer = null, pushTime
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function fmt(n){ return '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits:2 }); }
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function esc(s){ return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
 function initials(n){ return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
 function getDevice(){
   let d = localStorage.getItem(DEVICE_KEY);
@@ -449,7 +448,7 @@ function exportJsonBackup(){
   const blob = new Blob([json], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'hindilist-erp-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'hindilist-demo-backup-' + new Date().toISOString().slice(0,10) + '.json';
   document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -490,18 +489,28 @@ function switchView(v){
   currentView = v;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   const titles = {
-    dashboard:'Dashboard & Reports', saleinvoice:'Sale Estimation', paymentreceived:'Payment Estimation',
-    expenses:'Warehouse Expenses', customers:'Customers', products:'Products',
-    members:'Members', devices:'Device History', settings:'Settings & Sync'
+    dashboard:'Dashboard & Reports only for Learning & nothing to do with actual scenario',
+    saleinvoice:'Sale Estimation',
+    paymentreceived:'Payment Estimation',
+    expenses:'Warehouse Expenses',
+    customers:'Customers',
+    products:'Products',
+    members:'Members & Device History',
+    settings:'Settings & Sync'
   };
   document.getElementById('viewTitle').textContent = titles[v] || v;
   renderView(v);
 }
 function renderView(v){
   const map = {
-    dashboard:renderDashboard, saleinvoice:renderSales, paymentreceived:renderPayments,
-    expenses:renderExpenses, customers:renderCustomers, products:renderProducts,
-    members:renderMembers, devices:renderDevices, settings:renderSettings
+    dashboard:renderDashboard,
+    saleinvoice:renderSales,
+    paymentreceived:renderPayments,
+    expenses:renderExpenses,
+    customers:renderCustomers,
+    products:renderProducts,
+    members:renderMembersAndDevices,
+    settings:renderSettings
   };
   (map[v] || renderDashboard)();
 }
@@ -512,7 +521,7 @@ function custBal(id){
   return ob + tx - py;
 }
 
-/* ---------------- Dashboard & Reports (Merged + Charts + Clickable Activity) ---------------- */
+/* ---------------- Dashboard & Reports (Renamed Demo Labels) ---------------- */
 function renderDashboard(){
   const toCollect = DB.customers.reduce((s,c)=>{const b=custBal(c.id);return s+(b>0?b:0);},0);
   const salesArr = DB.transactions.filter(t=>t.category==='sale');
@@ -546,10 +555,10 @@ function renderDashboard(){
 
   document.getElementById('contentArea').innerHTML = `
     <div class="grid grid-4">
-      <div class="card"><div class="stat-label">Total Sales</div><div class="stat-value green">${fmt(totalSales)}</div></div>
-      <div class="card"><div class="stat-label">Total Payments</div><div class="stat-value blue">${fmt(totalPay)}</div></div>
-      <div class="card"><div class="stat-label">Net Outstanding / To Collect</div><div class="stat-value red">${fmt(netOut)} / ${fmt(toCollect)}</div></div>
-      <div class="card"><div class="stat-label">Total Warehouse Expenses</div><div class="stat-value red">${fmt(totalExp)}</div></div>
+      <div class="card"><div class="stat-label">Sales Estimation</div><div class="stat-value green">${fmt(totalSales)}</div></div>
+      <div class="card"><div class="stat-label">Total Payments Estimation</div><div class="stat-value blue">${fmt(totalPay)}</div></div>
+      <div class="card"><div class="stat-label">Net Outstanding / To Collect Estimation</div><div class="stat-value red">${fmt(netOut)} / ${fmt(toCollect)}</div></div>
+      <div class="card"><div class="stat-label">Total warehouse Expenses Estimation</div><div class="stat-value red">${fmt(totalExp)}</div></div>
     </div>
 
     <div class="grid grid-4">
@@ -564,7 +573,7 @@ function renderDashboard(){
     <div class="card"><strong>Warehouse Expense Breakdown</strong><div class="chart-box" style="height:220px;"><canvas id="expBarChart"></canvas></div></div>
 
     <div class="card">
-      <strong>Recent Activity (Click any row to open its tab &amp; record)</strong>
+      <strong>Recent Activity (Click any row to open its tab & record)</strong>
       <table style="margin-top:10px;">
         <tr><th>Date</th><th>Type / Bill</th><th>Customer / Warehouse</th><th>Amount</th><th>Go</th></tr>
         ${feed.map(f=>`
@@ -684,7 +693,7 @@ function renderSales(){
       <input value="${esc(invoiceNote)}" placeholder="Optional" oninput="invoiceNote=this.value">
       <div style="display:flex;gap:10px;margin-top:14px;">
         <button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice</button>
-        <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save &amp; Print / Bill</button>
+        <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save & Print / Bill</button>
       </div>
     </div>
 
@@ -886,7 +895,7 @@ function openPaymentModal(pre){
   const bd = document.createElement('div');
   bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
   bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Verify &amp; Save Payment</h3>
+    <h3 style="margin-top:0;">Verify & Save Payment</h3>
     <label class="fl">Customer *</label>
     <select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" step="0.01" value="${pre.amount||''}">
@@ -895,7 +904,7 @@ function openPaymentModal(pre){
     <label class="fl">Note</label><input id="pmNote" value="${esc(pre.note||'')}">
     <div class="modal-actions">
       <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm &amp; Save</button>
+      <button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm & Save</button>
     </div>
   </div>`;
   document.body.appendChild(bd);
@@ -998,7 +1007,7 @@ function renderExpenses(){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <strong>${esc(WAREHOUSES.find(w=>w.id===activeWarehouse)?.label||'')} — Total: <span class="amt out">${fmt(whTotal)}</span></strong>
-        <label class="btn outline small" style="margin:0;">🔒 Attach &amp; Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label>
+        <label class="btn outline small" style="margin:0;">🔒 Attach & Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label>
       </div>
       <div class="exp-cats">
         ${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}
@@ -1090,7 +1099,7 @@ function deleteExpense(id){
   renderExpenses();
 }
 
-/* ---------------- Customers, Products, Members (with Delete), Devices, Settings ---------------- */
+/* ---------------- Customers & Products ---------------- */
 function renderCustomers(){
   document.getElementById('contentArea').innerHTML = `
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
@@ -1190,13 +1199,14 @@ async function deleteProduct(id){
   schedulePush(); renderProducts();
 }
 
-function renderMembers(){
+/* ---------------- Merged Tab: Members (above) + Device History (below) ---------------- */
+function renderMembersAndDevices(){
   document.getElementById('contentArea').innerHTML = `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <strong>Members (${DB.members.length})</strong>
-      <button class="btn small" onclick="addMemberPrompt()">+ Add Member</button>
-    </div>
     <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Members (${DB.members.length})</strong>
+        <button class="btn small" onclick="addMemberPrompt()">+ Add Member</button>
+      </div>
       <table>
         <tr><th>Name</th><th>Joined</th><th>Action</th></tr>
         ${DB.members.map(m=>`<tr>
@@ -1205,6 +1215,13 @@ function renderMembers(){
           <td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td>
         </tr>`).join('')}
       </table>
+    </div>
+    <div class="card">
+      <strong>Activity & Device History</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>
+        ${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(new Date(l.time).toLocaleString('en-IN'))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}
+      </table>
     </div>`;
 }
 function addMemberPrompt(){
@@ -1212,7 +1229,7 @@ function addMemberPrompt(){
   if(!name || !name.trim()) return;
   DB.members.push({ id:uid(), name:name.trim(), pin:'', createdAt:new Date().toISOString() });
   logAct('Member Added', name.trim());
-  schedulePush(); renderMembers();
+  schedulePush(); renderMembersAndDevices();
 }
 async function deleteMember(id){
   const m = DB.members.find(x=>x.id===id);
@@ -1224,17 +1241,7 @@ async function deleteMember(id){
   try{ await sb.from('members').delete().eq('id',id); }catch(_){}
   logAct('Member Deleted', m.name);
   schedulePush();
-  renderMembers();
-}
-
-function renderDevices(){
-  document.getElementById('contentArea').innerHTML = `
-    <div class="card"><strong>Activity &amp; Device History</strong>
-      <table style="margin-top:10px;">
-        <tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>
-        ${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(new Date(l.time).toLocaleString('en-IN'))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}
-      </table>
-    </div>`;
+  renderMembersAndDevices();
 }
 
 function renderSettings(){
@@ -1258,7 +1265,7 @@ function renderSettings(){
     <div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong>
       <table style="margin-top:10px;">
         <tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>
-        ${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc((d.createdAt||'').slice(0,10))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt &amp; Download</button></td></tr>`).join('')}
+        ${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc((d.createdAt||'').slice(0,10))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt & Download</button></td></tr>`).join('')}
       </table>
     </div>`;
 }
@@ -1281,3 +1288,8 @@ setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(fals
 </script>
 </body>
 </html>
+'''
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html_code.strip())
+print("Wrote clean index.html, bytes:", len(html_code.strip()))
