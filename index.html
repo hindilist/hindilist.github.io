@@ -29,6 +29,7 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color
 .sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;color:#9FC4D6;}
 .member-pill{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
+
 .main{flex:1;display:flex;flex-direction:column;min-width:0;}
 .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
 .topbar h1{font-size:16px;margin:0;}
@@ -36,56 +37,80 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;}
 .grid{display:grid;gap:14px;}
 .grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
 .grid-2{grid-template-columns:repeat(2,1fr);}
 .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px;}
 .stat-value{font-size:21px;font-weight:700;}
 .stat-value.green{color:var(--success);}
 .stat-value.red{color:var(--danger);}
 .stat-value.blue{color:var(--primary);}
+
 button.btn, label.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:none;padding:9px 15px;border-radius:8px;font-size:13.5px;cursor:pointer;font-weight:600;text-decoration:none;}
 button.btn:hover, label.btn:hover{background:var(--primary);color:#fff;}
 button.btn.outline, label.btn.outline{background:#fff;border:1px solid var(--accent);color:var(--accent);}
+button.btn.outline:hover, label.btn.outline:hover{background:#EAF4FA;color:var(--primary);}
 button.btn.success{background:var(--success);}
 button.btn.danger{background:var(--danger);}
 button.btn.warn{background:var(--warn);color:#fff;}
 button.btn.small, label.btn.small{padding:6px 10px;font-size:12px;}
+
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--text);}
 label.fl{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;margin-top:10px;}
 .row{display:flex;gap:12px;flex-wrap:wrap;}
 .row>div{flex:1;min-width:180px;}
+
 table{width:100%;border-collapse:collapse;font-size:13.5px;}
 th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;padding:8px 10px;border-bottom:2px solid var(--border);}
 td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
 tr.clickable-row{cursor:pointer;}
 tr.clickable-row:hover td{background:#EEF7FC;}
+tr:hover td{background:#F8FBFC;}
 .tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
 .tag.in{background:#E3F7EE;color:var(--success);}
+.tag.out{background:#FDECEC;color:var(--danger);}
 .tag.exp{background:#FFF4E0;color:#9A6200;}
 .amt.in{color:var(--success);font-weight:700;}
 .amt.out{color:var(--danger);font-weight:700;}
+
 .subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
-.subtab-btn{padding:18px 14px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--text);font-size:15px;font-weight:700;cursor:pointer;text-align:center;box-shadow:var(--shadow);}
+.subtab-btn{padding:18px 14px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--text);font-size:15px;font-weight:700;cursor:pointer;text-align:center;box-shadow:var(--shadow);transition:all .15s;}
+.subtab-btn:hover{border-color:var(--accent);transform:translateY(-1px);}
 .subtab-btn.active{background:var(--primary-dark);color:#fff;border-color:var(--primary-dark);}
+
 .exp-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
 .exp-cat-btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#F8FBFC;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;}
 .exp-cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
 .hidden{display:none !important;}
 .muted-small{font-size:12px;color:var(--muted);}
 .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
 .sync-dot.on{background:var(--success);} .sync-dot.warn{background:var(--warn);} .sync-dot.error{background:var(--danger);} .sync-dot.off{background:#C7D3D8;}
+
 .modal-backdrop{position:fixed;inset:0;background:rgba(20,40,50,.48);display:flex;align-items:center;justify-content:center;z-index:200;}
 .modal{background:#fff;border-radius:12px;padding:22px;width:620px;max-width:95vw;max-height:92vh;overflow:auto;box-shadow:0 12px 44px rgba(0,0,0,.25);}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+
 .login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--primary-dark),var(--primary));}
 .login-box{background:#fff;border-radius:14px;padding:32px;width:390px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3);}
 .member-row-login{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;margin-bottom:8px;}
+.member-row-login:hover{border-color:var(--accent);background:#F4FAFD;}
+
 .chart-box{position:relative;height:290px;}
 .vault-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF5F9;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:11.5px;margin:2px;}
-@media(max-width:960px){.subtabs,.grid-4{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:768px){.app{flex-direction:column;}.sidebar{width:100%;}.grid-2,.grid-4,.subtabs{grid-template-columns:1fr;}}
+
+@media(max-width:960px){
+  .subtabs,.grid-4{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;}
+  .grid-3,.grid-2,.grid-4,.subtabs{grid-template-columns:1fr;}
+  table{display:block;overflow-x:auto;white-space:nowrap;}
+}
 </style>
 </head>
 <body>
+
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
     <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:22px;">HL</div>
@@ -100,9 +125,16 @@ tr.clickable-row:hover td{background:#EEF7FC;}
     </div>
   </div>
 </div>
+
 <div id="appRoot" class="app hidden">
   <div class="sidebar">
-    <div class="brand"><div class="brand-logo">HL</div><div><div class="brand-name">HindiList (Demo)</div><div class="brand-sub">ERP & Credit Ledger</div></div></div>
+    <div class="brand">
+      <div class="brand-logo">HL</div>
+      <div>
+        <div class="brand-name">HindiList (Demo)</div>
+        <div class="brand-sub">ERP & Credit Ledger</div>
+      </div>
+    </div>
     <div class="nav">
       <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard & Reports (Demo)</button>
       <button data-view="saleinvoice" onclick="switchView('saleinvoice')">🧾 Sale Estimation</button>
@@ -114,192 +146,791 @@ tr.clickable-row:hover td{background:#EEF7FC;}
       <button data-view="settings" onclick="switchView('settings')">⚙️ Settings & Sync</button>
     </div>
     <div class="sidebar-footer">
-      <div class="member-pill"><div class="avatar" id="curAvatar">?</div><div><div id="curMemberName" style="color:#fff;font-weight:600;font-size:13px;"></div><div style="font-size:10px;color:#9FC4D6;">Signed in</div></div></div>
+      <div class="member-pill">
+        <div class="avatar" id="curAvatar">?</div>
+        <div>
+          <div id="curMemberName" style="color:#fff;font-weight:600;font-size:13px;"></div>
+          <div style="font-size:10px;color:#9FC4D6;">Signed in</div>
+        </div>
+      </div>
       <button class="btn outline" style="width:100%;background:none;color:#CFE3EC;border-color:rgba(255,255,255,.3);" onclick="logout()">Switch / Logout</button>
     </div>
   </div>
+
   <div class="main">
     <div class="topbar">
       <h1 id="viewTitle">Dashboard & Reports only for Learning & nothing to do with actual scenario</h1>
       <div style="display:flex;align-items:center;gap:12px;">
         <input id="globalSearch" placeholder="🔍 Search customers, invoices, expenses..." style="width:260px;" oninput="handleGlobalSearch(this.value)">
-        <span class="muted-small" style="cursor:pointer;" onclick="switchView('settings')"><span class="sync-dot off" id="syncDot"></span><span id="syncLabel">Connecting…</span></span>
+        <span class="muted-small" style="cursor:pointer;" onclick="switchView('settings')">
+          <span class="sync-dot off" id="syncDot"></span>
+          <span id="syncLabel">Connecting…</span>
+        </span>
       </div>
     </div>
     <div class="content" id="contentArea"></div>
   </div>
 </div>
+
 <script>
-const APP_BUILD='2026-12-28 erp-suite-v7';
-const SUPABASE_URL='https://bdiqoinozemlyrbbhjaz.supabase.co';
-const SUPABASE_KEY='sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
-const STORE_KEY='hindilist_data_v1', DEVICE_KEY='hindilist_device_name_v1', GEMINI_KEY='hindilist_gemini_key_v1';
-const PIN_SALE_EDIT='0000', PIN_PAYMENT_EDIT='1234';
-const WAREHOUSES=[{id:'reayroad',label:'Reayroad Office'},{id:'akash',label:'Akash Warehouse'},{id:'ashwamedh',label:'Ashwamedh Warehouse'},{id:'fastex',label:'Fastex (Blueline) Warehouse'}];
-const EXPENSE_CATEGORIES=['Staff/Labour Salary','Loading/Unloading Extra','Packing','Container Unloading','Overtime','Water Expense','Tea Expense','Travelling','Porter / Tempo Charges','Transport Unloading Charge','Other Warehouse Expense'];
-const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const DEFAULT_DB={members:[],customers:[],products:[],customerPrices:{},openingBalances:{},transactions:[],payments:[],expenses:[],transportRates:[],encryptedDocs:[],activityLog:[]};
-let DB=(()=>{try{const r=JSON.parse(localStorage.getItem(STORE_KEY))||{};return Object.assign(structuredClone(DEFAULT_DB),r,{customerPrices:r.customerPrices||{},openingBalances:r.openingBalances||{},expenses:r.expenses||[],transportRates:r.transportRates||[],encryptedDocs:r.encryptedDocs||[],activityLog:r.activityLog||[]});}catch{return structuredClone(DEFAULT_DB);}})();
-let currentMember=null,currentView='dashboard',activeWarehouse=WAREHOUSES[0].id,activeExpenseCat=EXPENSE_CATEGORIES[0];
-let invoiceCustomerId='',invoiceDate=new Date().toISOString().slice(0,10),invoiceNote='',invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}],invoiceDraftDocs=[];
-let lastReadText='',lastPreviewDataUrl='',highlightTxId=null,highlightPayId=null,pendingExpenseDocIds=[];
-let chartBarInst=null,chartPieInst=null,chartExpInst=null,pullBusy=false,pushBusy=false,lastPullAt=0,rtTimer=null,pushTimer=null;
+const APP_BUILD = '2026-12-28 erp-suite-v6';
+const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
+const STORE_KEY = 'hindilist_data_v1';
+const DEVICE_KEY = 'hindilist_device_name_v1';
+const GEMINI_KEY = 'hindilist_gemini_key_v1';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function fmt(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
-function esc(s){return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');}
-function initials(n){return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();}
-function getDevice(){let d=localStorage.getItem(DEVICE_KEY);if(!d){d=(/Windows/i.test(navigator.userAgent)?'Windows':/Android/i.test(navigator.userAgent)?'Android':'Device')+' PC';localStorage.setItem(DEVICE_KEY,d);}return d;}
-function setSync(state,msg){const dot=document.getElementById('syncDot'),lbl=document.getElementById('syncLabel');if(dot)dot.className='sync-dot '+(state==='live'?'on':state==='warn'?'warn':state==='error'?'error':'off');if(lbl)lbl.textContent=msg||(state==='live'?'Synced (Live)':state==='saving'?'Saving…':state==='warn'?'Reconnecting…':'Sync error');}
-function saveLocal(){localStorage.setItem(STORE_KEY,JSON.stringify(DB));}
-function schedulePush(){saveLocal();setSync('saving','Saving…');clearTimeout(pushTimer);pushTimer=setTimeout(pushToSupabase,1000);}
-function logAct(action,details){DB.activityLog.unshift({id:uid(),memberId:currentMember?.id||null,action,details,deviceName:getDevice(),time:new Date().toISOString()});if(DB.activityLog.length>300)DB.activityLog.length=300;}
+const PIN_SALE_EDIT = '0000';
+const PIN_PAYMENT_EDIT = '1234';
 
-async function encryptFileToVault(file,tag,extractedText=''){
-  const buf=await file.arrayBuffer(),key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf),rawKey=await crypto.subtle.exportKey('raw',key);
-  const doc={id:uid(),name:file.name,mime:file.type||'application/octet-stream',size:file.size,tag:tag||'general',extractedText:(extractedText||'').slice(0,1500),iv:Array.from(iv),key:Array.from(new Uint8Array(rawKey)),data:Array.from(new Uint8Array(cipher)),createdAt:new Date().toISOString()};
-  DB.encryptedDocs.unshift(doc);if(DB.encryptedDocs.length>120)DB.encryptedDocs.length=120;schedulePush();return doc.id;
+const WAREHOUSES = [
+  { id:'reayroad', label:'Reayroad Office' },
+  { id:'akash', label:'Akash Warehouse' },
+  { id:'ashwamedh', label:'Ashwamedh Warehouse' },
+  { id:'fastex', label:'Fastex (Blueline) Warehouse' }
+];
+
+const EXPENSE_CATEGORIES = [
+  'Staff/Labour Salary',
+  'Loading/Unloading Extra',
+  'Packing',
+  'Container Unloading',
+  'Overtime',
+  'Water Expense',
+  'Tea Expense',
+  'Travelling',
+  'Porter / Tempo Charges',
+  'Transport Unloading Charge',
+  'Other Warehouse Expense'
+];
+
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const DEFAULT_DB = {
+  members:[], customers:[], products:[], customerPrices:{}, openingBalances:{},
+  transactions:[], payments:[], expenses:[], transportRates:[], encryptedDocs:[], activityLog:[]
+};
+
+let DB = (()=>{
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    return Object.assign(structuredClone(DEFAULT_DB), raw, {
+      customerPrices: raw.customerPrices || {},
+      openingBalances: raw.openingBalances || {},
+      expenses: raw.expenses || [],
+      transportRates: raw.transportRates || [],
+      encryptedDocs: raw.encryptedDocs || [],
+      activityLog: raw.activityLog || []
+    });
+  } catch { return structuredClone(DEFAULT_DB); }
+})();
+
+let currentMember = null;
+let currentView = 'dashboard';
+let activeWarehouse = WAREHOUSES[0].id;
+let activeExpenseCat = EXPENSE_CATEGORIES[0];
+let invoiceCustomerId = '';
+let invoiceDate = new Date().toISOString().slice(0,10);
+let invoiceNote = '';
+let invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
+let invoiceDraftDocs = [];
+let lastReadText = '';
+let lastPreviewDataUrl = '';
+let highlightTxId = null;
+let highlightPayId = null;
+let chartBarInst = null;
+let chartPieInst = null;
+let chartExpInst = null;
+
+let pullBusy = false, pushBusy = false, lastPullAt = 0, rtTimer = null, pushTimer = null;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(n){ return '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits:2 }); }
+function esc(s){ return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+function initials(n){ return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function getDevice(){
+  let d = localStorage.getItem(DEVICE_KEY);
+  if(!d){ d = (/Windows/i.test(navigator.userAgent)?'Windows':/Android/i.test(navigator.userAgent)?'Android':'Device') + ' PC'; localStorage.setItem(DEVICE_KEY, d); }
+  return d;
+}
+function setSync(state, msg){
+  const dot = document.getElementById('syncDot'), lbl = document.getElementById('syncLabel');
+  if(dot) dot.className = 'sync-dot ' + (state==='live'?'on':state==='warn'?'warn':state==='error'?'error':'off');
+  if(lbl) lbl.textContent = msg || (state==='live'?'Synced (Live)':state==='saving'?'Saving…':state==='warn'?'Reconnecting…':'Sync error');
+}
+function saveLocal(){ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+function schedulePush(){
+  saveLocal();
+  setSync('saving','Saving…');
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushToSupabase, 1000);
+}
+function logAct(action, details){
+  DB.activityLog.unshift({ id:uid(), memberId:currentMember?.id||null, action, details, deviceName:getDevice(), time:new Date().toISOString() });
+  if(DB.activityLog.length > 300) DB.activityLog.length = 300;
+}
+
+/* ---------------- Encryption Helper (WebCrypto AES-GCM) ---------------- */
+async function encryptFileToVault(file, tag, extractedText=''){
+  const buf = await file.arrayBuffer();
+  const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, true, ['encrypt','decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, buf);
+  const rawKey = await crypto.subtle.exportKey('raw', key);
+  const doc = {
+    id: uid(),
+    name: file.name,
+    mime: file.type || 'application/octet-stream',
+    size: file.size,
+    tag: tag || 'general',
+    extractedText: (extractedText||'').slice(0, 1500),
+    iv: Array.from(iv),
+    key: Array.from(new Uint8Array(rawKey)),
+    data: Array.from(new Uint8Array(cipher)),
+    createdAt: new Date().toISOString()
+  };
+  DB.encryptedDocs = DB.encryptedDocs || [];
+  DB.encryptedDocs.unshift(doc);
+  if(DB.encryptedDocs.length > 120) DB.encryptedDocs.length = 120;
+  schedulePush();
+  return doc.id;
 }
 async function downloadDecryptedDoc(docId){
-  const doc=(DB.encryptedDocs||[]).find(d=>d.id===docId);if(!doc)return alert('Encrypted attachment not found.');
-  try{const key=await crypto.subtle.importKey('raw',new Uint8Array(doc.key),'AES-GCM',false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(doc.iv)},key,new Uint8Array(doc.data));const blob=new Blob([plain],{type:doc.mime||'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=doc.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(e){alert('Decrypt failed: '+e.message);}
+  const doc = (DB.encryptedDocs||[]).find(d=>d.id===docId);
+  if(!doc) return alert('Encrypted attachment not found.');
+  try{
+    const key = await crypto.subtle.importKey('raw', new Uint8Array(doc.key), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(doc.iv) }, key, new Uint8Array(doc.data));
+    const blob = new Blob([plain], { type: doc.mime || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = doc.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }catch(e){ alert('Decrypt failed: ' + e.message); }
 }
 
-async function preprocessGrayscaleBlob(file,contrastBoost=1.45){
-  const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const el=new Image();el.onload=()=>res(el);el.onerror=rej;el.src=url;});URL.revokeObjectURL(url);
-  const scale=img.width<1600?1600/img.width:1,w=Math.round(img.width*scale),h=Math.round(img.height*scale);
-  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
-  ctx.filter=`grayscale(100%) contrast(${Math.round(contrastBoost*100)}%) brightness(108%)`;ctx.drawImage(img,0,0,w,h);
-  return {blob:await new Promise(r=>c.toBlob(r,'image/png')),dataUrl:c.toDataURL('image/jpeg',0.75)};
+/* ---------------- Soft Grayscale Pre-Processing + English-Only OCR + Domain Cleanup ---------------- */
+async function preprocessGrayscaleBlob(file, contrastBoost=1.35){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res,rej)=>{ const el=new Image(); el.onload=()=>res(el); el.onerror=rej; el.src=url; });
+  URL.revokeObjectURL(url);
+  const scale = img.width < 1600 ? 1600 / img.width : 1;
+  const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently:true });
+  ctx.filter = `grayscale(100%) contrast(${Math.round(contrastBoost*100)}%) brightness(108%)`;
+  ctx.drawImage(img, 0, 0, w, h);
+  return { blob: await new Promise(r=>c.toBlob(r,'image/png')), dataUrl: c.toDataURL('image/jpeg', 0.75) };
 }
+
 function cleanEnglishOcrLine(line){
-  let s=String(line||'').replace(/[^\x20-\x7E]/g,' ').replace(/[=~—–|\\[\]{}]+/g,' ').replace(/\s+/g,' ').trim();
-  if(!s||s.length<2)return '';
-  return s.replace(/\b(nitr[il1e]+|nifaie|niry[dl])\b/gi,'Nitrile').replace(/\b(lat[cexr]+|latve)\b/gi,'Latex').replace(/\b(b[oe]x|bex|b[ou]r)\b/gi,'Box').replace(/\b(p[cg]|pcs?)\b/gi,'PC');
+  let s = String(line || '').replace(/[^\x20-\x7E]/g, ' ');
+  s = s.replace(/[=~—–|\\[\]{}]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!s || s.length < 2) return '';
+  // Normalize common glove/ERP OCR slips
+  s = s
+    .replace(/\b(nitr[il1e]+|nifaie|niry[dl])\b/gi, 'Nitrile')
+    .replace(/\b(lat[cexr]+|latve)\b/gi, 'Latex')
+    .replace(/\b(b[oe]x|bex|b[ou]r)\b/gi, 'Box')
+    .replace(/\b(p[cg]|pcs?)\b/gi, 'PC');
+  return s;
 }
-function parseOcrLinesToItems(text,custId){
-  const lines=String(text||'').split(/\r?\n/).map(cleanEnglishOcrLine).filter(l=>l.length>2&&!/^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/.test(l));
-  return lines.slice(0,15).map(line=>{
-    const lower=line.toLowerCase(),matched=(DB.products||[]).find(p=>lower.includes(p.name.toLowerCase()));
-    const sizeMatch=line.match(/\b(XS|S|M|L|XL|XXL|Mix)\b/i),size=sizeMatch?sizeMatch[1].toUpperCase():'Mix';
-    const nums=(line.match(/\b\d{1,4}\b/g)||[]).map(Number).filter(n=>n!==100&&n!==80&&n!==120);
-    return {id:uid(),productId:matched?matched.id:'',name:matched?matched.name:line.slice(0,60),size,qty:nums.length?nums[0]:1,rate:matched?getRateFor(custId,matched.id,matched.salePrice):0};
+
+function parseOcrLinesToItems(text, custId){
+  const lines = String(text||'').split(/\r?\n/).map(cleanEnglishOcrLine).filter(l=>l.length>2 && !/^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/.test(l));
+  return lines.slice(0, 15).map(line=>{
+    const lower = line.toLowerCase();
+    const matched = (DB.products||[]).find(p=>lower.includes(p.name.toLowerCase()));
+    const sizeMatch = line.match(/\b(XS|S|M|L|XL|XXL|Mix)\b/i);
+    const size = sizeMatch ? sizeMatch[1].toUpperCase() : 'Mix';
+    const nums = (line.match(/\b\d{1,4}\b/g) || []).map(Number).filter(n=>n!==100 && n!==80 && n!==120);
+    const qty = nums.length ? nums[0] : 1;
+    const name = matched ? `${matched.name}` : line.slice(0, 60);
+    const rate = matched ? getRateFor(custId, matched.id, matched.salePrice) : 0;
+    return { id:uid(), productId:matched?matched.id:'', name, size, qty:qty||1, rate };
   });
 }
+
 async function readImageTextSmart(file){
-  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
-  const key=(localStorage.getItem(GEMINI_KEY)||'').trim();
-  if(key&&key.startsWith('AIza')&&!isPdf){
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
+  let geminiReason = '';
+
+  if(key && !isPdf){
     try{
-      const prep=await preprocessGrayscaleBlob(file,1.2);lastPreviewDataUrl=prep.dataUrl;
-      const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Read plain English lines from this bill.'},{inline_data:{mime_type:'image/jpeg',data:prep.dataUrl.split(',')[1]}}]}]})});
-      const j=await resp.json();const txt=(j?.candidates?.[0]?.content?.parts?.[0]?.text||'').trim();
-      if(resp.ok&&txt)return {text:txt,engine:'Gemini Vision (English)'};
-    }catch(_){}
+      const prep = await preprocessGrayscaleBlob(file, 1.2);
+      lastPreviewDataUrl = prep.dataUrl;
+      const b64 = prep.dataUrl.split(',')[1];
+      const prompt = `Read this handwritten/printed English invoice or order sheet accurately. Return ONLY plain English lines, one item per line, with product name, size (XS/S/M/L/Mix), and quantity. Known products: ${(DB.products||[]).map(p=>p.name).join(', ')}.`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ contents:[{ parts:[{ text:prompt }, { inline_data:{ mime_type:'image/jpeg', data:b64 } }] }] })
+      });
+      const j = await resp.json();
+      const txt = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      if(resp.ok && txt) return { text:txt, engine:'Gemini Vision (English)' };
+      geminiReason = j?.error?.message || `HTTP ${resp.status}`;
+    }catch(e){
+      geminiReason = e.message || 'Vision request failed';
+    }
   }
-  if(!isPdf&&typeof Tesseract!=='undefined'){
-    const prep=await preprocessGrayscaleBlob(file,1.45);lastPreviewDataUrl=prep.dataUrl;
-    const {data}=await Tesseract.recognize(prep.blob,'eng',{tessedit_pageseg_mode:6});
-    return {text:(data?.text||'').split(/\r?\n/).map(cleanEnglishOcrLine).filter(Boolean).join('\n'),engine:'Preprocessed Tesseract OCR (English)'};
+
+  if(!isPdf && typeof Tesseract !== 'undefined'){
+    const prep = await preprocessGrayscaleBlob(file, 1.45);
+    lastPreviewDataUrl = prep.dataUrl;
+    const { data } = await Tesseract.recognize(prep.blob, 'eng', {
+      tessedit_pageseg_mode: 6
+    });
+    const rawLines = (data?.text || '').split(/\r?\n/).map(cleanEnglishOcrLine).filter(Boolean);
+    const text = rawLines.join('\n');
+    const note = geminiReason ? `Tesseract OCR (English — Gemini skipped: ${geminiReason})` : 'Tesseract OCR (English, Grayscale)';
+    return { text, engine:note };
   }
-  return {text:`[File attached: ${file.name}]`,engine:'Encrypted Vault Only'};
+  return { text:`[File attached: ${file.name}]`, engine:'Encrypted Vault Only' };
 }
 
+/* ---------------- Supabase Sync ---------------- */
 async function pullFromSupabase(force=false){
-  if(!sb)return;const now=Date.now();if(pullBusy||(!force&&now-lastPullAt<2500))return;pullBusy=true;lastPullAt=now;
+  if(!sb) return;
+  const now = Date.now();
+  if(pullBusy || (!force && now - lastPullAt < 2500)) return;
+  pullBusy = true; lastPullAt = now;
   try{
-    const [m,c,p,cp,t,py,l]=await Promise.all([sb.from('members').select('*'),sb.from('customers').select('*'),sb.from('products').select('*'),sb.from('customer_prices').select('*'),sb.from('transactions').select('*').order('date',{ascending:false}),sb.from('payments').select('*').order('date',{ascending:false}),sb.from('activity_log').select('*').order('time',{ascending:false}).limit(200)]);
-    const err=[m,c,p,cp,t,py,l].map(x=>x.error).find(Boolean);if(err)throw err;
-    const cpMap={};(cp.data||[]).forEach(r=>cpMap[r.key]=Number(r.price));const obMap={};
-    const customers=(c.data||[]).map(x=>{if(Number(x.opening_balance)>0)obMap[x.id]=Number(x.opening_balance);return{id:x.id,name:x.name,phone:x.phone||'',address:x.address||'',createdAt:x.created_at};});
-    const localOrder=(DB.products||[]).map(x=>x.id);
-    const products=(p.data||[]).map(x=>({id:x.id,name:x.name,productType:x.product_type||'Box',salePrice:Number(x.sale_price||0),sizes:Array.isArray(x.sizes)?x.sizes:[],createdAt:x.created_at}));
-    if(localOrder.length)products.sort((a,b)=>(localOrder.indexOf(a.id)===-1?9999:localOrder.indexOf(a.id))-(localOrder.indexOf(b.id)===-1?9999:localOrder.indexOf(b.id)));
-    DB=Object.assign(structuredClone(DEFAULT_DB),{members:(m.data||[]).map(x=>({id:x.id,name:x.name,pin:x.pin||'',createdAt:x.created_at})),customers,products,customerPrices:cpMap,openingBalances:obMap,transactions:(t.data||[]).map(x=>({id:x.id,billNo:x.bill_no||'',customerId:x.customer_id||null,type:x.type||'in',category:x.category||'sale',amount:Number(x.amount||0),date:x.date,note:x.note||'',items:Array.isArray(x.items)?x.items:[],docIds:x.doc_ids||[],addedBy:x.added_by||null,deviceName:x.device_name||''})),payments:(py.data||[]).map(x=>({id:x.id,customerId:x.customer_id||null,amount:Number(x.amount||0),date:x.date,receivedType:x.received_type||'GPay',note:x.note||'',isDiscount:!!x.is_discount,docIds:x.doc_ids||[],addedBy:x.added_by||null,createdAt:x.created_at})),expenses:DB.expenses||[],transportRates:DB.transportRates||[],encryptedDocs:DB.encryptedDocs||[],activityLog:(l.data||[]).map(x=>({id:x.id,memberId:x.member_id||null,action:x.action||'',details:x.details||'',deviceName:x.device_name||'',time:x.time}))});
-    saveLocal();setSync('live','Synced (Live)');
-    if(!currentMember)renderLogin();else if(currentView!=='saleinvoice'&¤tView!=='expenses'&&!document.getElementById('modalBackdrop'))renderView(currentView);
-  }catch(_){setSync('warn','Sync paused');}finally{pullBusy=false;}
-}
-async function pushToSupabase(){
-  if(!sb||pushBusy)return;pushBusy=true;
-  try{
-    if(DB.members.length)await sb.from('members').upsert(DB.members.map(m=>({id:m.id,name:m.name,pin:m.pin||'',created_at:m.createdAt||new Date().toISOString()})));
-    if(DB.customers.length)await sb.from('customers').upsert(DB.customers.map(c=>({id:c.id,name:c.name,phone:c.phone||'',address:c.address||'',opening_balance:Number(DB.openingBalances[c.id]||0),created_at:c.createdAt||new Date().toISOString()})));
-    if(DB.products.length)await sb.from('products').upsert(DB.products.map(p=>({id:p.id,name:p.name,product_type:p.productType||'Box',sale_price:Number(p.salePrice||0),sizes:p.sizes||[],created_at:p.createdAt||new Date().toISOString()})));
-    const cpRows=Object.entries(DB.customerPrices||{}).map(([key,price])=>{const i=key.indexOf('_');return{key,customer_id:i>-1?key.slice(0,i):null,product_id:i>-1?key.slice(i+1):null,price:Number(price||0),updated_at:new Date().toISOString()};});
-    if(cpRows.length)await sb.from('customer_prices').upsert(cpRows);
-    if(DB.transactions.length)await sb.from('transactions').upsert(DB.transactions.map(t=>({id:t.id,bill_no:t.billNo||'',customer_id:t.customerId||null,type:t.type||'in',category:t.category||'sale',amount:Number(t.amount||0),date:(t.date||new Date().toISOString()).slice(0,10),note:t.note||'',items:t.items||[],added_by:t.addedBy||null,device_name:t.deviceName||getDevice()})));
-    if(DB.payments.length)await sb.from('payments').upsert(DB.payments.map(p=>({id:p.id,customer_id:p.customerId||null,amount:Number(p.amount||0),date:(p.date||new Date().toISOString()).slice(0,10),received_type:p.receivedType||'GPay',note:p.note||'',is_discount:!!p.isDiscount,added_by:p.addedBy||null,created_at:p.createdAt||new Date().toISOString()})));
-    if(DB.activityLog.length)await sb.from('activity_log').upsert(DB.activityLog.slice(0,100).map(l=>({id:l.id,member_id:l.memberId||null,action:l.action||'',details:l.details||'',device_name:l.deviceName||getDevice(),time:l.time||new Date().toISOString()})));
+    const [m,c,p,cp,t,py,l] = await Promise.all([
+      sb.from('members').select('*'),
+      sb.from('customers').select('*'),
+      sb.from('products').select('*'),
+      sb.from('customer_prices').select('*'),
+      sb.from('transactions').select('*').order('date',{ascending:false}),
+      sb.from('payments').select('*').order('date',{ascending:false}),
+      sb.from('activity_log').select('*').order('time',{ascending:false}).limit(200)
+    ]);
+    const err = [m,c,p,cp,t,py,l].map(x=>x.error).find(Boolean);
+    if(err) throw err;
+    const cpMap = {}; (cp.data||[]).forEach(r=>cpMap[r.key]=Number(r.price));
+    const obMap = {};
+    const customers = (c.data||[]).map(x=>{ if(Number(x.opening_balance)>0) obMap[x.id]=Number(x.opening_balance); return {id:x.id,name:x.name,phone:x.phone||'',address:x.address||'',createdAt:x.created_at}; });
+    const localOrder = (DB.products||[]).map(x=>x.id);
+    const products = (p.data||[]).map(x=>({id:x.id,name:x.name,productType:x.product_type||'Box',salePrice:Number(x.sale_price||0),sizes:Array.isArray(x.sizes)?x.sizes:[],createdAt:x.created_at}));
+    if(localOrder.length){
+      products.sort((a,b)=>{ const ia=localOrder.indexOf(a.id), ib=localOrder.indexOf(b.id); return (ia===-1?9999:ia)-(ib===-1?9999:ib); });
+    }
+    const prevExpenses = DB.expenses || [];
+    const prevTransport = DB.transportRates || [];
+    const prevDocs = DB.encryptedDocs || [];
+    DB = {
+      members:(m.data||[]).map(x=>({id:x.id,name:x.name,pin:x.pin||'',createdAt:x.created_at})),
+      customers, products, customerPrices:cpMap, openingBalances:obMap,
+      transactions:(t.data||[]).map(x=>({id:x.id,billNo:x.bill_no||'',customerId:x.customer_id||null,type:x.type||'in',category:x.category||'sale',amount:Number(x.amount||0),date:x.date,note:x.note||'',items:Array.isArray(x.items)?x.items:[],docIds:x.doc_ids||[],addedBy:x.added_by||null,deviceName:x.device_name||''})),
+      payments:(py.data||[]).map(x=>({id:x.id,customerId:x.customer_id||null,amount:Number(x.amount||0),date:x.date,receivedType:x.received_type||'GPay',note:x.note||'',isDiscount:!!x.is_discount,docIds:x.doc_ids||[],addedBy:x.added_by||null,createdAt:x.created_at})),
+      expenses: prevExpenses,
+      transportRates: prevTransport,
+      encryptedDocs: prevDocs,
+      activityLog:(l.data||[]).map(x=>({id:x.id,memberId:x.member_id||null,action:x.action||'',details:x.details||'',deviceName:x.device_name||'',time:x.time}))
+    };
+    saveLocal();
     setSync('live','Synced (Live)');
-  }catch(_){setSync('error','Save failed');}finally{pushBusy=false;}
+    if(!currentMember) renderLogin();
+    else if(currentView!=='saleinvoice' && currentView!=='expenses' && !document.getElementById('modalBackdrop')) renderView(currentView);
+  }catch(e){
+    setSync('warn','Sync paused');
+  }finally{ pullBusy=false; }
 }
-function exportJsonBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download='hindilist-demo-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();}
-function renderLogin(){const el=document.getElementById('memberLoginList');el.innerHTML=DB.members.length?DB.members.map(m=>`<div class="member-row-login" onclick="loginAs('${m.id}')"><div class="avatar">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><div class="muted-small">Click to sign in</div></div></div>`).join(''):'<div class="muted-small" style="text-align:center;padding:12px;">No members loaded yet. Add one below.</div>';}
-function loginAs(id){currentMember=DB.members.find(m=>m.id===id);if(!currentMember)return;logAct('Login',getDevice());schedulePush();document.getElementById('loginScreen').classList.add('hidden');document.getElementById('appRoot').classList.remove('hidden');document.getElementById('curAvatar').textContent=initials(currentMember.name);document.getElementById('curMemberName').textContent=currentMember.name;switchView('dashboard');}
-function createMemberLogin(){const name=document.getElementById('newMemberName').value.trim();if(!name)return alert('Enter a name');const m={id:uid(),name,pin:'',createdAt:new Date().toISOString()};DB.members.push(m);schedulePush();loginAs(m.id);}
-function logout(){if(currentMember){logAct('Logout',getDevice());schedulePush();}currentMember=null;document.getElementById('appRoot').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');renderLogin();}
-function switchView(v){currentView=v;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));const titles={dashboard:'Dashboard & Reports only for Learning & nothing to do with actual scenario',saleinvoice:'Sale Estimation',paymentreceived:'Payment Estimation',expenses:'Warehouse Expenses',customers:'Customers',products:'Products',members:'Members & Device History',settings:'Settings & Sync'};document.getElementById('viewTitle').textContent=titles[v]||v;{dashboard:renderDashboard,saleinvoice:renderSales,paymentreceived:renderPayments,expenses:renderExpenses,customers:renderCustomers,products:renderProducts,members:renderMembersAndDevices,settings:renderSettings}[v]();}
-function custBal(id){const ob=Number(DB.openingBalances[id]||0);const tx=DB.transactions.filter(t=>t.customerId===id).reduce((s,t)=>s+(t.type==='in'?t.amount:-t.amount),0);const py=DB.payments.filter(p=>p.customerId===id).reduce((s,p)=>s+p.amount,0);return ob+tx-py;}
-function requirePin(pin,label){const v=prompt(`Enter 4-digit PIN to edit ${label}:`);if(v===null)return false;if(String(v).trim()!==pin){alert('Wrong PIN! Edit blocked.');return false;}return true;}
-function getRateFor(custId,prodId,fallback){if(custId&&prodId&&DB.customerPrices[`${custId}_${prodId}`]!==undefined)return Number(DB.customerPrices[`${custId}_${prodId}`]);return Number(fallback||0);}
-function openActivityTarget(kind,id){if(kind==='sale'){highlightTxId=id;switchView('saleinvoice');}else if(kind==='payment'){highlightPayId=id;switchView('paymentreceived');}else if(kind==='expense'){const e=(DB.expenses||[]).find(x=>x.id===id);if(e){activeWarehouse=e.warehouseId||WAREHOUSES[0].id;activeExpenseCat=e.category||EXPENSE_CATEGORIES[0];}switchView('expenses');}}
 
+async function pushToSupabase(){
+  if(!sb || pushBusy) return;
+  pushBusy = true;
+  try{
+    if(DB.members.length) await sb.from('members').upsert(DB.members.map(m=>({id:m.id,name:m.name,pin:m.pin||'',created_at:m.createdAt||new Date().toISOString()})));
+    if(DB.customers.length) await sb.from('customers').upsert(DB.customers.map(c=>({id:c.id,name:c.name,phone:c.phone||'',address:c.address||'',opening_balance:Number(DB.openingBalances[c.id]||0),created_at:c.createdAt||new Date().toISOString()})));
+    if(DB.products.length) await sb.from('products').upsert(DB.products.map(p=>({id:p.id,name:p.name,product_type:p.productType||'Box',sale_price:Number(p.salePrice||0),sizes:p.sizes||[],created_at:p.createdAt||new Date().toISOString()})));
+    const cpRows = Object.entries(DB.customerPrices||{}).map(([key,price])=>{const i=key.indexOf('_');return{key,customer_id:i>-1?key.slice(0,i):null,product_id:i>-1?key.slice(i+1):null,price:Number(price||0),updated_at:new Date().toISOString()};});
+    if(cpRows.length) await sb.from('customer_prices').upsert(cpRows);
+    if(DB.transactions.length) await sb.from('transactions').upsert(DB.transactions.map(t=>({id:t.id,bill_no:t.billNo||'',customer_id:t.customerId||null,type:t.type||'in',category:t.category||'sale',amount:Number(t.amount||0),date:(t.date||new Date().toISOString()).slice(0,10),note:t.note||'',items:t.items||[],added_by:t.addedBy||null,device_name:t.deviceName||getDevice()})));
+    if(DB.payments.length) await sb.from('payments').upsert(DB.payments.map(p=>({id:p.id,customer_id:p.customerId||null,amount:Number(p.amount||0),date:(p.date||new Date().toISOString()).slice(0,10),received_type:p.receivedType||'GPay',note:p.note||'',is_discount:!!p.isDiscount,added_by:p.addedBy||null,created_at:p.createdAt||new Date().toISOString()})));
+    if(DB.activityLog.length) await sb.from('activity_log').upsert(DB.activityLog.slice(0,100).map(l=>({id:l.id,member_id:l.memberId||null,action:l.action||'',details:l.details||'',device_name:l.deviceName||getDevice(),time:l.time||new Date().toISOString()})));
+    setSync('live','Synced (Live)');
+  }catch(e){ setSync('error','Save failed'); }
+  finally{ pushBusy=false; }
+}
+
+function exportJsonBackup(){
+  const json = JSON.stringify(DB, null, 2);
+  const blob = new Blob([json], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hindilist-demo-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------------- Auth & Navigation ---------------- */
+function renderLogin(){
+  const el = document.getElementById('memberLoginList');
+  el.innerHTML = DB.members.length
+    ? DB.members.map(m=>`<div class="member-row-login" onclick="loginAs('${m.id}')"><div class="avatar">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><div class="muted-small">Click to sign in</div></div></div>`).join('')
+    : '<div class="muted-small" style="text-align:center;padding:12px;">No members loaded yet. Add one below.</div>';
+}
+function loginAs(id){
+  currentMember = DB.members.find(m=>m.id===id);
+  if(!currentMember) return;
+  logAct('Login', getDevice());
+  schedulePush();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appRoot').classList.remove('hidden');
+  document.getElementById('curAvatar').textContent = initials(currentMember.name);
+  document.getElementById('curMemberName').textContent = currentMember.name;
+  switchView('dashboard');
+}
+function createMemberLogin(){
+  const name = document.getElementById('newMemberName').value.trim();
+  if(!name) return alert('Enter a name');
+  const m = { id:uid(), name, pin:'', createdAt:new Date().toISOString() };
+  DB.members.push(m);
+  schedulePush();
+  loginAs(m.id);
+}
+function logout(){
+  if(currentMember){ logAct('Logout', getDevice()); schedulePush(); }
+  currentMember = null;
+  document.getElementById('appRoot').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  renderLogin();
+}
+function switchView(v){
+  currentView = v;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  const titles = {
+    dashboard:'Dashboard & Reports only for Learning & nothing to do with actual scenario',
+    saleinvoice:'Sale Estimation',
+    paymentreceived:'Payment Estimation',
+    expenses:'Warehouse Expenses',
+    customers:'Customers',
+    products:'Products',
+    members:'Members & Device History',
+    settings:'Settings & Sync'
+  };
+  document.getElementById('viewTitle').textContent = titles[v] || v;
+  renderView(v);
+}
+function renderView(v){
+  const map = {
+    dashboard:renderDashboard,
+    saleinvoice:renderSales,
+    paymentreceived:renderPayments,
+    expenses:renderExpenses,
+    customers:renderCustomers,
+    products:renderProducts,
+    members:renderMembersAndDevices,
+    settings:renderSettings
+  };
+  (map[v] || renderDashboard)();
+}
+function custBal(id){
+  const ob = Number(DB.openingBalances[id]||0);
+  const tx = DB.transactions.filter(t=>t.customerId===id).reduce((s,t)=>s+(t.type==='in'?t.amount:-t.amount),0);
+  const py = DB.payments.filter(p=>p.customerId===id).reduce((s,p)=>s+p.amount,0);
+  return ob + tx - py;
+}
+
+/* ---------------- Dashboard & Reports ---------------- */
 function renderDashboard(){
-  const toCollect=DB.customers.reduce((s,c)=>{const b=custBal(c.id);return s+(b>0?b:0);},0),salesArr=DB.transactions.filter(t=>t.category==='sale'),totalSales=salesArr.reduce((s,t)=>s+t.amount,0),totalPay=DB.payments.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0),totalExp=(DB.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
-  const prodQty={},sizeQty={};salesArr.forEach(t=>(t.items||[]).forEach(it=>{prodQty[(it.name||'Other').trim()]=(prodQty[(it.name||'Other').trim()]||0)+(Number(it.qty)||0);sizeQty[(it.size||'Mix').trim()]=(sizeQty[(it.size||'Mix').trim()]||0)+(Number(it.qty)||0);}));
-  const whTotals=WAREHOUSES.map(w=>({label:w.label,amt:(DB.expenses||[]).filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0)}));
-  const feed=[...salesArr.map(t=>({kind:'sale',id:t.id,date:t.date||'',label:t.billNo||'Sale Bill',party:(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—',amt:t.amount})),...DB.payments.map(p=>({kind:'payment',id:p.id,date:p.date||'',label:'Payment ('+(p.receivedType||'GPay')+')',party:(DB.customers.find(c=>c.id===p.customerId)||{}).name||'—',amt:p.amount})),...(DB.expenses||[]).map(e=>({kind:'expense',id:e.id,date:e.date||'',label:e.category||'Expense',party:(WAREHOUSES.find(w=>w.id===e.warehouseId)||{}).label||'Warehouse',amt:e.amount}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
-  document.getElementById('contentArea').innerHTML=`<div class="grid grid-4"><div class="card"><div class="stat-label">Sales Estimation</div><div class="stat-value green">${fmt(totalSales)}</div></div><div class="card"><div class="stat-label">Total Payments Estimation</div><div class="stat-value blue">${fmt(totalPay)}</div></div><div class="card"><div class="stat-label">Net Outstanding / To Collect Estimation</div><div class="stat-value red">${fmt(totalSales-totalPay)} / ${fmt(toCollect)}</div></div><div class="card"><div class="stat-label">Total warehouse Expenses Estimation</div><div class="stat-value red">${fmt(totalExp)}</div></div></div><div class="grid grid-4">${whTotals.map(w=>`<div class="card" style="cursor:pointer;" onclick="switchView('expenses')"><div class="stat-label">${esc(w.label)}</div><div class="stat-value">${fmt(w.amt)}</div></div>`).join('')}</div><div class="grid grid-2"><div class="card"><strong>Product-wise Qty Sold (Bar Chart)</strong><div class="chart-box"><canvas id="prodBarChart"></canvas></div></div><div class="card"><strong>Size-wise Qty Sold (Pie Chart)</strong><div class="chart-box"><canvas id="sizePieChart"></canvas></div></div></div><div class="card"><strong>Warehouse Expense Breakdown</strong><div class="chart-box" style="height:220px;"><canvas id="expBarChart"></canvas></div></div><div class="card"><strong>Recent Activity (Click any row to open its tab & record)</strong><table style="margin-top:10px;"><tr><th>Date</th><th>Type / Bill</th><th>Customer / Warehouse</th><th>Amount</th><th>Go</th></tr>${feed.map(f=>`<tr class="clickable-row" onclick="openActivityTarget('${f.kind}','${f.id}')"><td>${esc((f.date||'').slice(0,10))}</td><td><span class="tag ${f.kind==='expense'?'exp':'in'}">${esc(f.label)}</span></td><td>${esc(f.party)}</td><td class="amt ${f.kind==='expense'?'out':'in'}">${fmt(f.amt)}</td><td><button class="btn outline small" type="button">Open →</button></td></tr>`).join('')}</table></div>`;
-  if(typeof Chart!=='undefined'){if(chartBarInst)chartBarInst.destroy();if(chartPieInst)chartPieInst.destroy();if(chartExpInst)chartExpInst.destroy();const pL=Object.keys(prodQty).slice(0,10),sL=Object.keys(sizeQty);chartBarInst=new Chart(document.getElementById('prodBarChart'),{type:'bar',data:{labels:pL.length?pL:['No Data'],datasets:[{label:'Qty',data:pL.length?pL.map(k=>prodQty[k]):[0],backgroundColor:'#3CA8D1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});chartPieInst=new Chart(document.getElementById('sizePieChart'),{type:'pie',data:{labels:sL.length?sL:['Mix'],datasets:[{data:sL.length?sL.map(k=>sizeQty[k]):[1],backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#6C63FF','#17A2B8']}]},options:{responsive:true,maintainAspectRatio:false}});chartExpInst=new Chart(document.getElementById('expBarChart'),{type:'bar',data:{labels:whTotals.map(w=>w.label),datasets:[{label:'Expenses (₹)',data:whTotals.map(w=>w.amt),backgroundColor:'#D64545'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});}
+  const toCollect = DB.customers.reduce((s,c)=>{const b=custBal(c.id);return s+(b>0?b:0);},0);
+  const salesArr = DB.transactions.filter(t=>t.category==='sale');
+  const totalSales = salesArr.reduce((s,t)=>s+t.amount,0);
+  const totalPay = DB.payments.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
+  const totalExp = (DB.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+  const netOut = totalSales - totalPay;
+
+  const prodQty = {}, sizeQty = {};
+  salesArr.forEach(t=>{
+    (t.items||[]).forEach(it=>{
+      const pName = (it.name || 'Other').trim();
+      const sName = (it.size || 'Mix').trim();
+      const q = Number(it.qty)||0;
+      prodQty[pName] = (prodQty[pName]||0) + q;
+      sizeQty[sName] = (sizeQty[sName]||0) + q;
+    });
+  });
+
+  const whTotals = WAREHOUSES.map(w=>({
+    label: w.label,
+    amt: (DB.expenses||[]).filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0)
+  }));
+
+  const feed = [
+    ...salesArr.map(t=>({ kind:'sale', id:t.id, date:t.date||'', label:t.billNo||'Sale Bill', party:(DB.customers.find(c=>c.id===t.customerId)||{}).name||'—', amt:t.amount })),
+    ...DB.payments.map(p=>({ kind:'payment', id:p.id, date:p.date||'', label:'Payment ('+(p.receivedType||'GPay')+')', party:(DB.customers.find(c=>c.id===p.customerId)||{}).name||'—', amt:p.amount })),
+    ...(DB.expenses||[]).map(e=>({ kind:'expense', id:e.id, date:e.date||'', label:e.category||'Expense', party:(WAREHOUSES.find(w=>w.id===e.warehouseId)||{}).label||'Warehouse', amt:e.amount }))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
+
+  document.getElementById('contentArea').innerHTML = `
+    <div class="grid grid-4">
+      <div class="card"><div class="stat-label">Sales Estimation</div><div class="stat-value green">${fmt(totalSales)}</div></div>
+      <div class="card"><div class="stat-label">Total Payments Estimation</div><div class="stat-value blue">${fmt(totalPay)}</div></div>
+      <div class="card"><div class="stat-label">Net Outstanding / To Collect Estimation</div><div class="stat-value red">${fmt(netOut)} / ${fmt(toCollect)}</div></div>
+      <div class="card"><div class="stat-label">Total warehouse Expenses Estimation</div><div class="stat-value red">${fmt(totalExp)}</div></div>
+    </div>
+    <div class="grid grid-4">
+      ${whTotals.map(w=>`<div class="card" style="cursor:pointer;" onclick="switchView('expenses')"><div class="stat-label">${esc(w.label)}</div><div class="stat-value">${fmt(w.amt)}</div></div>`).join('')}
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><strong>Product-wise Qty Sold (Bar Chart)</strong><div class="chart-box"><canvas id="prodBarChart"></canvas></div></div>
+      <div class="card"><strong>Size-wise Qty Sold (Pie Chart)</strong><div class="chart-box"><canvas id="sizePieChart"></canvas></div></div>
+    </div>
+    <div class="card"><strong>Warehouse Expense Breakdown</strong><div class="chart-box" style="height:220px;"><canvas id="expBarChart"></canvas></div></div>
+    <div class="card">
+      <strong>Recent Activity (Click any row to open its tab & record)</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Date</th><th>Type / Bill</th><th>Customer / Warehouse</th><th>Amount</th><th>Go</th></tr>
+        ${feed.map(f=>`
+          <tr class="clickable-row" onclick="openActivityTarget('${f.kind}','${f.id}')">
+            <td>${esc((f.date||'').slice(0,10))}</td>
+            <td><span class="tag ${f.kind==='expense'?'exp':'in'}">${esc(f.label)}</span></td>
+            <td>${esc(f.party)}</td>
+            <td class="amt ${f.kind==='expense'?'out':'in'}">${fmt(f.amt)}</td>
+            <td><button class="btn outline small" type="button">Open →</button></td>
+          </tr>`).join('')}
+      </table>
+    </div>`;
+
+  if(typeof Chart !== 'undefined'){
+    if(chartBarInst) chartBarInst.destroy();
+    if(chartPieInst) chartPieInst.destroy();
+    if(chartExpInst) chartExpInst.destroy();
+    const pLabels = Object.keys(prodQty).slice(0,10);
+    chartBarInst = new Chart(document.getElementById('prodBarChart'), { type:'bar', data:{ labels:pLabels.length?pLabels:['No Data'], datasets:[{ label:'Qty', data:pLabels.length?pLabels.map(k=>prodQty[k]):[0], backgroundColor:'#3CA8D1' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } } });
+    const sLabels = Object.keys(sizeQty);
+    chartPieInst = new Chart(document.getElementById('sizePieChart'), { type:'pie', data:{ labels:sLabels.length?sLabels:['Mix'], datasets:[{ data:sLabels.length?sLabels.map(k=>sizeQty[k]):[1], backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#6C63FF','#17A2B8'] }] }, options:{ responsive:true, maintainAspectRatio:false } });
+    chartExpInst = new Chart(document.getElementById('expBarChart'), { type:'bar', data:{ labels:whTotals.map(w=>w.label), datasets:[{ label:'Expenses (₹)', data:whTotals.map(w=>w.amt), backgroundColor:'#D64545' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } } });
+  }
 }
+
+function openActivityTarget(kind, id){
+  if(kind === 'sale'){ highlightTxId = id; switchView('saleinvoice'); }
+  else if(kind === 'payment'){ highlightPayId = id; switchView('paymentreceived'); }
+  else if(kind === 'expense'){
+    const exp = (DB.expenses||[]).find(e=>e.id===id);
+    if(exp){ activeWarehouse = exp.warehouseId || WAREHOUSES[0].id; activeExpenseCat = exp.category || EXPENSE_CATEGORIES[0]; }
+    switchView('expenses');
+  }
+}
+function requirePin(expectedPin, label){
+  const entered = prompt(`Enter 4-digit PIN to edit ${label}:`);
+  if(entered === null) return false;
+  if(String(entered).trim() !== expectedPin){ alert('Wrong PIN! Edit blocked.'); return false; }
+  return true;
+}
+
+/* ---------------- Sales ---------------- */
+function getRateFor(custId, prodId, fallback){
+  if(custId && prodId && DB.customerPrices[`${custId}_${prodId}`] !== undefined) return Number(DB.customerPrices[`${custId}_${prodId}`]);
+  return Number(fallback||0);
+}
+
 function renderSales(){
-  const sales=DB.transactions.filter(t=>t.category==='sale').slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const totalQty=invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0),0),totalAmt=invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
-  document.getElementById('contentArea').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><h3 style="margin:0;">New Sale Invoice</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><label class="btn outline small" style="margin:0;">📎 Read Bill Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handleSaleDocAttach(this.files[0]);this.value='';"></label><button class="btn outline small" onclick="openReadTextModal()">📄 View Read Text & Photo</button><button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';invoiceDraftDocs=[];renderSales();">🗑 Clear</button></div></div><div class="row"><div><label class="fl">Customer *</label><select id="invCust" onchange="invoiceCustomerId=this.value;refreshRates();"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===invoiceCustomerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label class="fl">Invoice Date</label><input type="date" id="invDate" value="${invoiceDate}" onchange="invoiceDate=this.value"></div></div><div id="aiBillStatus" class="muted-small" style="margin-top:8px;"></div>${invoiceDraftDocs.length?`<div style="margin-top:6px;">${invoiceDraftDocs.map(id=>{const d=(DB.encryptedDocs||[]).find(x=>x.id===id);return d?`<span class="vault-chip">🔒 ${esc(d.name)} <button type="button" class="btn outline small" style="padding:2px 6px;" onclick="downloadDecryptedDoc('${d.id}')">Decrypt</button></span>`:''}).join('')}</div>`:''}<table style="margin-top:8px;"><tr><th>Product</th><th>Size</th><th>Qty</th><th>Rate (₹)</th><th>Amount</th><th></th></tr>${invoiceItems.map((r,idx)=>`<tr><td><input value="${esc(r.name)}" list="prodDL" oninput="pickProd(${idx},this.value)"></td><td><input value="${esc(r.size||'Mix')}" style="width:74px;" oninput="invoiceItems[${idx}].size=this.value;"></td><td><input type="number" min="1" value="${r.qty}" style="width:78px;" oninput="invoiceItems[${idx}].qty=Number(this.value)||0;renderSales();"></td><td><input type="number" min="0" value="${r.rate}" style="width:98px;" oninput="invoiceItems[${idx}].rate=Number(this.value)||0;renderSales();"></td><td class="amt in">${fmt((r.qty||0)*(r.rate||0))}</td><td><button class="btn danger small" onclick="invoiceItems.splice(${idx},1);renderSales();">✕</button></td></tr>`).join('')}</table><datalist id="prodDL">${DB.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;"><button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button><div style="display:flex;gap:24px;"><div><strong>Total Qty:</strong> ${totalQty}</div><div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;">${fmt(totalAmt)}</span></div></div></div><label class="fl">Note / Remarks</label><input value="${esc(invoiceNote)}" oninput="invoiceNote=this.value"><div style="display:flex;gap:10px;margin-top:14px;"><button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice</button><button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save & Print / Bill</button></div></div><div class="card"><strong>Recent Sales (${sales.length})</strong><table style="margin-top:10px;"><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Items</th><th>Amount</th><th>Docs</th><th>Edit</th></tr>${sales.slice(0,40).map(t=>`<tr style="${t.id===highlightTxId?'background:#FFF8E1;outline:2px solid var(--warn);':''}"><td>${esc((t.date||'').slice(0,10))}</td><td><strong>${esc(t.billNo||'—')}</strong></td><td>${esc((DB.customers.find(c=>c.id===t.customerId)||{}).name||'—')}</td><td>${(t.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td class="amt in">${fmt(t.amount)}</td><td>${(t.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td><td><button class="btn warn small" onclick="editSaleWithPin('${t.id}')">Edit (PIN)</button></td></tr>`).join('')}</table></div>`;highlightTxId=null;
+  const sales = DB.transactions.filter(t=>t.category==='sale').slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const totalQty = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0),0);
+  const totalAmt = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">New Sale Invoice</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn outline small" style="margin:0;">📎 Read Bill Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handleSaleDocAttach(this.files[0]);this.value='';"></label>
+          <button class="btn outline small" onclick="openReadTextModal()">📄 View Read Text & Photo</button>
+          <button class="btn outline small" onclick="invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';invoiceDraftDocs=[];renderSales();">🗑 Clear</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><label class="fl">Customer *</label>
+          <select id="invCust" onchange="invoiceCustomerId=this.value;refreshRates();">
+            <option value="">-- Select Customer --</option>
+            ${DB.customers.map(c=>`<option value="${c.id}" ${c.id===invoiceCustomerId?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div><label class="fl">Invoice Date</label><input type="date" id="invDate" value="${invoiceDate}" onchange="invoiceDate=this.value"></div>
+      </div>
+      <div id="aiBillStatus" class="muted-small" style="margin-top:8px;"></div>
+      ${invoiceDraftDocs.length ? `<div style="margin-top:6px;">${invoiceDraftDocs.map(id=>{const d=(DB.encryptedDocs||[]).find(x=>x.id===id);return d?`<span class="vault-chip">🔒 ${esc(d.name)} <button type="button" class="btn outline small" style="padding:2px 6px;" onclick="downloadDecryptedDoc('${d.id}')">Decrypt</button></span>`:''}).join('')}</div>` : ''}
+      <table style="margin-top:8px;">
+        <tr><th>Product</th><th>Size</th><th>Qty</th><th>Rate (₹)</th><th>Amount</th><th></th></tr>
+        ${invoiceItems.map((r,idx)=>`
+          <tr>
+            <td><input value="${esc(r.name)}" list="prodDL" placeholder="Select or type…" oninput="pickProd(${idx},this.value)"></td>
+            <td><input value="${esc(r.size||'Mix')}" style="width:74px;" oninput="invoiceItems[${idx}].size=this.value;"></td>
+            <td><input type="number" min="1" value="${r.qty}" style="width:78px;" oninput="invoiceItems[${idx}].qty=Number(this.value)||0;renderSales();"></td>
+            <td><input type="number" min="0" value="${r.rate}" style="width:98px;" oninput="invoiceItems[${idx}].rate=Number(this.value)||0;renderSales();"></td>
+            <td class="amt in">${fmt((r.qty||0)*(r.rate||0))}</td>
+            <td><button class="btn danger small" onclick="invoiceItems.splice(${idx},1);renderSales();">✕</button></td>
+          </tr>`).join('')}
+      </table>
+      <datalist id="prodDL">${DB.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
+        <button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button>
+        <div style="display:flex;gap:24px;">
+          <div><strong>Total Qty:</strong> ${totalQty}</div>
+          <div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;">${fmt(totalAmt)}</span></div>
+        </div>
+      </div>
+      <label class="fl">Note / Remarks</label>
+      <input value="${esc(invoiceNote)}" placeholder="Optional" oninput="invoiceNote=this.value">
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice</button>
+        <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save & Print / Bill</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong>Recent Sales (${sales.length})</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Items</th><th>Amount</th><th>Docs</th><th>Edit</th></tr>
+        ${sales.slice(0,40).map(t=>`
+          <tr style="${t.id===highlightTxId?'background:#FFF8E1;outline:2px solid var(--warn);':''}">
+            <td>${esc((t.date||'').slice(0,10))}</td>
+            <td><strong>${esc(t.billNo||'—')}</strong></td>
+            <td>${esc((DB.customers.find(c=>c.id===t.customerId)||{}).name||'—')}</td>
+            <td>${(t.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td>
+            <td class="amt in">${fmt(t.amount)}</td>
+            <td>${(t.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
+            <td><button class="btn warn small" onclick="editSaleWithPin('${t.id}')">Edit (PIN)</button></td>
+          </tr>`).join('')}
+      </table>
+    </div>`;
+  highlightTxId = null;
 }
-async function handleSaleDocAttach(file){if(!file)return;const st=document.getElementById('aiBillStatus');if(st)st.textContent='⏳ Encrypting & reading file…';try{const res=await readImageTextSmart(file);lastReadText=res.text;const docId=await encryptFileToVault(file,'sale',res.text);invoiceDraftDocs.push(docId);const parsed=parseOcrLinesToItems(res.text,invoiceCustomerId);if(parsed.length)invoiceItems=parsed;renderSales();const s2=document.getElementById('aiBillStatus');if(s2)s2.textContent=`✓ Encrypted & read via ${res.engine}. Verify rows in View Read Text & Photo.`;}catch(e){if(st)st.textContent='⚠️ Read error: '+e.message;}}
-function openReadTextModal(){const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">Text Read From Image / PDF (English)</h3>${lastPreviewDataUrl?`<img src="${lastPreviewDataUrl}" alt="Bill preview" style="width:100%;max-height:220px;object-fit:contain;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;">`:''}<textarea id="rtArea" rows="9">${esc(lastReadText)}</textarea><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button><button class="btn success" onclick="lastReadText=document.getElementById('rtArea').value;const p=parseOcrLinesToItems(lastReadText,invoiceCustomerId);if(p.length)invoiceItems=p;document.getElementById('modalBackdrop')?.remove();renderSales();">Re-insert Into Rows</button></div></div>`;document.body.appendChild(bd);}
-function editSaleWithPin(id){if(!requirePin(PIN_SALE_EDIT,'Sales Invoice'))return;const tx=DB.transactions.find(t=>t.id===id);if(!tx)return;const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">Edit Sale Invoice (${esc(tx.billNo||'')})</h3><label class="fl">Customer</label><select id="esCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===tx.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><label class="fl">Date</label><input id="esDate" type="date" value="${esc((tx.date||'').slice(0,10))}"><label class="fl">Total Amount (₹)</label><input id="esAmt" type="number" step="0.01" value="${tx.amount}"><label class="fl">Note</label><input id="esNote" value="${esc(tx.note||'')}"></div>`;document.body.appendChild(bd);const m=bd.querySelector('.modal');m.innerHTML+=`<div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="const t=DB.transactions.find(x=>x.id==='${id}');t.customerId=document.getElementById('esCust').value||null;t.date=document.getElementById('esDate').value||t.date;t.amount=Number(document.getElementById('esAmt').value)||0;t.note=document.getElementById('esNote').value.trim();logAct('Sale Edited (PIN)',t.billNo);document.getElementById('modalBackdrop')?.remove();schedulePush();renderSales();">Save Changes</button></div>`;}
-function pickProd(idx,val){invoiceItems[idx].name=val;const p=DB.products.find(x=>x.name.toLowerCase()===val.toLowerCase());if(p){invoiceItems[idx].productId=p.id;invoiceItems[idx].rate=getRateFor(invoiceCustomerId,p.id,p.salePrice);renderSales();}}
-function refreshRates(){invoiceItems.forEach(r=>{const p=DB.products.find(x=>x.id===r.productId||x.name.toLowerCase()===(r.name||'').toLowerCase());if(p){r.productId=p.id;r.rate=getRateFor(invoiceCustomerId,p.id,p.salePrice);}});renderSales();}
-function saveInvoice(openPrint){if(!invoiceCustomerId)return alert('Select a customer first');const valid=invoiceItems.filter(r=>(r.name||'').trim()&&r.qty>0);if(!valid.length)return alert('Add at least one item');const maxNum=DB.transactions.reduce((m,t)=>Math.max(m,parseInt(String(t.billNo||'').replace(/\D/g,''))||0),0);const billNo='INV-'+(maxNum+1);const amount=valid.reduce((s,r)=>s+r.qty*r.rate,0);valid.forEach(r=>{if(r.productId)DB.customerPrices[`${invoiceCustomerId}_${r.productId}`]=Number(r.rate);});const tx={id:uid(),billNo,customerId:invoiceCustomerId,type:'in',category:'sale',amount,date:invoiceDate,note:invoiceNote,items:valid.map(r=>({productId:r.productId,name:r.name,size:r.size,qty:r.qty,rate:r.rate})),docIds:[...invoiceDraftDocs],addedBy:currentMember?.id||null,deviceName:getDevice()};DB.transactions.unshift(tx);logAct('Sale Invoice Created',`${billNo} | ₹${amount}`);invoiceItems=[{id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0}];invoiceNote='';invoiceDraftDocs=[];schedulePush();renderSales();if(openPrint){const cust=DB.customers.find(c=>c.id===tx.customerId);const w=window.open('','_blank','width=720,height=800');w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>Proforma Invoice — ${esc(tx.billNo)}</h2><p><b>To:</b> ${esc(cust?.name||'')} | <b>Date:</b> ${esc(tx.date)}</p><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tx.items.map(i=>`<tr><td>${esc(i.name)} (${esc(i.size)})</td><td>${i.qty}</td><td>₹${i.rate}</td><td>₹${(i.qty*i.rate).toFixed(2)}</td></tr>`).join('')}</table><h3>Total: ₹${tx.amount.toFixed(2)}</h3><button onclick="window.print()">Print</button></body></html>`);w.document.close();}}
 
-function renderPayments(){const pays=DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));const total=pays.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);document.getElementById('contentArea').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><div class="stat-label">✅ Total Received</div><div class="stat-value green">${fmt(total)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><label class="btn outline small" style="margin:0;">📎 Attach Payment Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handlePaymentDocAttach(this.files[0]);this.value='';"></label><button class="btn small" onclick="openPaymentModal({})">+ Add Payment</button></div></div><div class="card"><table><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Note</th><th>Docs</th><th>Edit</th></tr>${pays.map(p=>`<tr style="${p.id===highlightPayId?'background:#FFF8E1;outline:2px solid var(--warn);':''}"><td>${esc((p.date||'').slice(0,10))}</td><td>${esc((DB.customers.find(c=>c.id===p.customerId)||{}).name||'—')}</td><td class="amt in">${fmt(p.amount)}</td><td><span class="tag in">${esc(p.receivedType||'GPay')}</span></td><td>${esc(p.note||'')}</td><td>${(p.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td><td><button class="btn warn small" onclick="editPaymentWithPin('${p.id}')">Edit (PIN)</button></td></tr>`).join('')}</table></div>`;highlightPayId=null;}
-async function handlePaymentDocAttach(file){if(!file)return;try{const res=await readImageTextSmart(file);const docId=await encryptFileToVault(file,'payment',res.text);const amtMatch=(res.text||'').replace(/,/g,'').match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/i);const dateMatch=(res.text||'').match(/\b(20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/);const matchedCust=DB.customers.find(c=>(res.text||'').toLowerCase().includes(c.name.toLowerCase()));openPaymentModal({customerId:matchedCust?.id||'',amount:amtMatch?Number(amtMatch[1]):'',date:dateMatch?dateMatch[1].replace(/\//g,'-'):new Date().toISOString().slice(0,10),receivedType:/cash/i.test(res.text)?'Cash':/neft|rtgs|imps/i.test(res.text)?'Bank':'GPay',note:file.name,docIds:[docId]});}catch(_){openPaymentModal({note:file.name});}}
-function openPaymentModal(pre){const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">Verify & Save Payment</h3><label class="fl">Customer *</label><select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" step="0.01" value="${pre.amount||''}"><label class="fl">Date *</label><input id="pmDate" type="date" value="${esc(pre.date||new Date().toISOString().slice(0,10))}"><label class="fl">Mode</label><select id="pmType"><option ${pre.receivedType==='GPay'?'selected':''}>GPay</option><option ${pre.receivedType==='Cash'?'selected':''}>Cash</option><option ${pre.receivedType==='Bank'?'selected':''}>Bank</option><option ${pre.receivedType==='Other'?'selected':''}>Other</option></select><label class="fl">Note</label><input id="pmNote" value="${esc(pre.note||'')}"></div>`;document.body.appendChild(bd);const m=bd.querySelector('.modal');m.innerHTML+=`<div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="const customerId=document.getElementById('pmCust').value,amount=Number(document.getElementById('pmAmt').value)||0,date=document.getElementById('pmDate').value,receivedType=document.getElementById('pmType').value,note=document.getElementById('pmNote').value.trim();if(!customerId||amount<=0)return alert('Select customer and valid amount');DB.payments.unshift({id:uid(),customerId,amount,date,receivedType,note,isDiscount:false,docIds:${JSON.stringify(pre.docIds||[])},addedBy:currentMember?.id||null,createdAt:new Date().toISOString()});logAct('Payment Received','₹'+amount);document.getElementById('modalBackdrop')?.remove();schedulePush();renderPayments();">Confirm & Save</button></div>`;}
-function editPaymentWithPin(id){if(!requirePin(PIN_PAYMENT_EDIT,'Payment Record'))return;const p=DB.payments.find(x=>x.id===id);if(!p)return;const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">Edit Payment Record</h3><label class="fl">Customer</label><select id="epCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===p.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><label class="fl">Amount (₹)</label><input id="epAmt" type="number" step="0.01" value="${p.amount}"><label class="fl">Date</label><input id="epDate" type="date" value="${esc((p.date||'').slice(0,10))}"><label class="fl">Mode</label><input id="epType" value="${esc(p.receivedType||'GPay')}"><label class="fl">Note</label><input id="epNote" value="${esc(p.note||'')}"></div>`;document.body.appendChild(bd);const m=bd.querySelector('.modal');m.innerHTML+=`<div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="const x=DB.payments.find(z=>z.id==='${id}');x.customerId=document.getElementById('epCust').value||null;x.amount=Number(document.getElementById('epAmt').value)||0;x.date=document.getElementById('epDate').value||x.date;x.receivedType=document.getElementById('epType').value.trim()||'GPay';x.note=document.getElementById('epNote').value.trim();logAct('Payment Edited (PIN)','₹'+x.amount);document.getElementById('modalBackdrop')?.remove();schedulePush();renderPayments();">Save Changes</button></div>`;}
+async function handleSaleDocAttach(file){
+  if(!file) return;
+  const st = document.getElementById('aiBillStatus');
+  if(st) st.textContent = '⏳ Encrypting & reading file in English…';
+  try{
+    const res = await readImageTextSmart(file);
+    lastReadText = res.text;
+    const docId = await encryptFileToVault(file, 'sale', res.text);
+    invoiceDraftDocs.push(docId);
+    const parsed = parseOcrLinesToItems(res.text, invoiceCustomerId);
+    if(parsed.length) invoiceItems = parsed;
+    renderSales();
+    const s2 = document.getElementById('aiBillStatus');
+    if(s2) s2.textContent = `✓ Encrypted & read via ${res.engine}. Handwritten sheets may need quick cleanup in View Read Text & Photo.`;
+  }catch(e){
+    if(st) st.textContent = '⚠️ Read error: ' + e.message;
+  }
+}
 
+function openReadTextModal(){
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">Text Read From Image / PDF (English)</h3>
+    ${lastPreviewDataUrl ? `<img src="${lastPreviewDataUrl}" alt="Bill preview" style="width:100%;max-height:220px;object-fit:contain;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;">` : ''}
+    <textarea id="rtArea" rows="9">${esc(lastReadText)}</textarea>
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button>
+      <button class="btn success" onclick="applyReadTextToRows()">Re-insert Into Rows</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function applyReadTextToRows(){
+  lastReadText = document.getElementById('rtArea').value;
+  const parsed = parseOcrLinesToItems(lastReadText, invoiceCustomerId);
+  if(parsed.length) invoiceItems = parsed;
+  document.getElementById('modalBackdrop')?.remove();
+  renderSales();
+}
+
+function editSaleWithPin(id){
+  if(!requirePin(PIN_SALE_EDIT, 'Sales Invoice')) return;
+  const tx = DB.transactions.find(t=>t.id===id);
+  if(!tx) return;
+  const bd = document.createElement('div');
+  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
+  bd.innerHTML = `<div class="modal">
+    <h3 style="margin-top:0;">Edit Sale Invoice (${esc(tx.billNo||'')})</h3>
+    <label class="fl">Customer</label>
+    <select id="esCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===tx.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="fl">Date</label><input id="esDate" type="date" value="${esc((tx.date||'').slice(0,10))}">
+    <label class="fl">Total Amount (₹)</label><input id="esAmt" type="number" step="0.01" value="${tx.amount}">
+    <label class="fl">Note</label><input id="esNote" value="${esc(tx.note||'')}">
+    <div class="modal-actions">
+      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
+      <button class="btn success" onclick="saveEditedSale('${id}')">Save Changes</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function saveEditedSale(id){
+  const tx = DB.transactions.find(t=>t.id===id);
+  if(!tx) return;
+  tx.customerId = document.getElementById('esCust').value || null;
+  tx.date = document.getElementById('esDate').value || tx.date;
+  tx.amount = Number(document.getElementById('esAmt').value)||0;
+  tx.note = document.getElementById('esNote').value.trim();
+  logAct('Sale Edited (PIN)', `${tx.billNo} | ₹${tx.amount}`);
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush();
+  renderSales();
+}
+function pickProd(idx, val){
+  invoiceItems[idx].name = val;
+  const p = DB.products.find(x=>x.name.toLowerCase()===val.toLowerCase());
+  if(p){ invoiceItems[idx].productId=p.id; invoiceItems[idx].rate=getRateFor(invoiceCustomerId,p.id,p.salePrice); renderSales(); }
+}
+function refreshRates(){
+  invoiceItems.forEach(r=>{
+    const p = DB.products.find(x=>x.id===r.productId || x.name.toLowerCase()===(r.name||'').toLowerCase());
+    if(p){ r.productId=p.id; r.rate=getRateFor(invoiceCustomerId,p.id,p.salePrice); }
+  });
+  renderSales();
+}
+function saveInvoice(openPrint){
+  if(!invoiceCustomerId) return alert('Select a customer first');
+  const valid = invoiceItems.filter(r=>(r.name||'').trim() && r.qty>0);
+  if(!valid.length) return alert('Add at least one item');
+  const maxNum = DB.transactions.reduce((m,t)=>Math.max(m, parseInt(String(t.billNo||'').replace(/\D/g,''))||0), 0);
+  const billNo = 'INV-' + (maxNum + 1);
+  const amount = valid.reduce((s,r)=>s+r.qty*r.rate,0);
+  valid.forEach(r=>{ if(r.productId) DB.customerPrices[`${invoiceCustomerId}_${r.productId}`] = Number(r.rate); });
+  const tx = { id:uid(), billNo, customerId:invoiceCustomerId, type:'in', category:'sale', amount, date:invoiceDate, note:invoiceNote, items:valid.map(r=>({productId:r.productId,name:r.name,size:r.size,qty:r.qty,rate:r.rate})), docIds:[...invoiceDraftDocs], addedBy:currentMember?.id||null, deviceName:getDevice() };
+  DB.transactions.unshift(tx);
+  logAct('Sale Invoice Created', `${billNo} | ₹${amount}`);
+  invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
+  invoiceNote = ''; invoiceDraftDocs = [];
+  schedulePush();
+  renderSales();
+  if(openPrint){
+    const cust = DB.customers.find(c=>c.id===tx.customerId);
+    const w = window.open('','_blank','width=720,height=800');
+    w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>Proforma Invoice — ${esc(tx.billNo)}</h2><p><b>To:</b> ${esc(cust?.name||'')} | <b>Date:</b> ${esc(tx.date)}</p><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tx.items.map(i=>`<tr><td>${esc(i.name)} (${esc(i.size)})</td><td>${i.qty}</td><td>₹${i.rate}</td><td>₹${(i.qty*i.rate).toFixed(2)}</td></tr>`).join('')}</table><h3>Total: ₹${tx.amount.toFixed(2)}</h3><button onclick="window.print()">Print</button></body></html>`);
+    w.document.close();
+  }
+}
+
+/* ---------------- Payments ---------------- */
+function renderPayments(){
+  const pays = DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total = pays.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div><div class="stat-label">✅ Total Received</div><div class="stat-value green">${fmt(total)}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="btn outline small" style="margin:0;">📎 Attach Payment Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handlePaymentDocAttach(this.files[0]);this.value='';"></label>
+        <button class="btn small" onclick="openPaymentModal({})">+ Add Payment</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Note</th><th>Docs</th><th>Edit</th></tr>
+        ${pays.map(p=>`
+          <tr style="${p.id===highlightPayId?'background:#FFF8E1;outline:2px solid var(--warn);':''}">
+            <td>${esc((p.date||'').slice(0,10))}</td>
+            <td>${esc((DB.customers.find(c=>c.id===p.customerId)||{}).name||'—')}</td>
+            <td class="amt in">${fmt(p.amount)}</td>
+            <td><span class="tag in">${esc(p.receivedType||'GPay')}</span></td>
+            <td>${esc(p.note||'')}</td>
+            <td>${(p.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
+            <td><button class="btn warn small" onclick="editPaymentWithPin('${p.id}')">Edit (PIN)</button></td>
+          </tr>`).join('')}
+      </table>
+    </div>`;
+  highlightPayId = null;
+}
+async function handlePaymentDocAttach(file){
+  if(!file) return;
+  try{
+    const res = await readImageTextSmart(file);
+    const docId = await encryptFileToVault(file, 'payment', res.text);
+    const amtMatch = (res.text||'').replace(/,/g,'').match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/i);
+    const dateMatch = (res.text||'').match(/\b(20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/);
+    const matchedCust = DB.customers.find(c=>(res.text||'').toLowerCase().includes(c.name.toLowerCase()));
+    openPaymentModal({ customerId:matchedCust?.id||'', amount:amtMatch?Number(amtMatch[1]):'', date:dateMatch?dateMatch[1].replace(/\//g,'-'):new Date().toISOString().slice(0,10), receivedType:/cash/i.test(res.text)?'Cash':/neft|rtgs|imps/i.test(res.text)?'Bank':'GPay', note:file.name, docIds:[docId] });
+  }catch(e){ openPaymentModal({ note:file.name }); }
+}
+function openPaymentModal(pre){
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">Verify & Save Payment</h3><label class="fl">Customer *</label><select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" step="0.01" value="${pre.amount||''}"><label class="fl">Date *</label><input id="pmDate" type="date" value="${esc(pre.date||new Date().toISOString().slice(0,10))}"><label class="fl">Mode</label><select id="pmType"><option ${pre.receivedType==='GPay'?'selected':''}>GPay</option><option ${pre.receivedType==='Cash'?'selected':''}>Cash</option><option ${pre.receivedType==='Bank'?'selected':''}>Bank</option><option ${pre.receivedType==='Other'?'selected':''}>Other</option></select><label class="fl">Note</label><input id="pmNote" value="${esc(pre.note||'')}">
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm & Save</button></div></div>`;
+  document.body.appendChild(bd);
+}
+function savePayment(docIds=[]){
+  const customerId=document.getElementById('pmCust').value, amount=Number(document.getElementById('pmAmt').value)||0, date=document.getElementById('pmDate').value, receivedType=document.getElementById('pmType').value, note=document.getElementById('pmNote').value.trim();
+  if(!customerId || amount<=0) return alert('Select customer and valid amount');
+  DB.payments.unshift({id:uid(),customerId,amount,date,receivedType,note,isDiscount:false,docIds,addedBy:currentMember?.id||null,createdAt:new Date().toISOString()});
+  logAct('Payment Received', `₹${amount} (${receivedType})`); document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderPayments();
+}
+function editPaymentWithPin(id){
+  if(!requirePin(PIN_PAYMENT_EDIT, 'Payment Record')) return;
+  const p=DB.payments.find(x=>x.id===id); if(!p) return;
+  const bd=document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">Edit Payment Record</h3><label class="fl">Customer</label><select id="epCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===p.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select><label class="fl">Amount (₹)</label><input id="epAmt" type="number" step="0.01" value="${p.amount}"><label class="fl">Date</label><input id="epDate" type="date" value="${esc((p.date||'').slice(0,10))}"><label class="fl">Mode</label><input id="epType" value="${esc(p.receivedType||'GPay')}"><label class="fl">Note</label><input id="epNote" value="${esc(p.note||'')}">
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveEditedPayment('${id}')">Save Changes</button></div></div>`;
+  document.body.appendChild(bd);
+}
+function saveEditedPayment(id){
+  const p=DB.payments.find(x=>x.id===id); if(!p) return;
+  p.customerId=document.getElementById('epCust').value||null; p.amount=Number(document.getElementById('epAmt').value)||0; p.date=document.getElementById('epDate').value||p.date; p.receivedType=document.getElementById('epType').value.trim()||'GPay'; p.note=document.getElementById('epNote').value.trim();
+  logAct('Payment Edited (PIN)', `₹${p.amount}`); document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderPayments();
+}
+
+/* ---------------- Warehouse Expenses ---------------- */
 function renderExpenses(){
-  DB.expenses=DB.expenses||[];DB.transportRates=DB.transportRates||[];
-  const whRows=DB.expenses.filter(e=>e.warehouseId===activeWarehouse),whTotal=whRows.reduce((s,e)=>s+Number(e.amount||0),0),catRows=whRows.filter(e=>e.category===activeExpenseCat);
+  DB.expenses=DB.expenses||[]; DB.transportRates=DB.transportRates||[];
+  const whRows=DB.expenses.filter(e=>e.warehouseId===activeWarehouse), whTotal=whRows.reduce((s,e)=>s+Number(e.amount||0),0), catRows=whRows.filter(e=>e.category===activeExpenseCat);
   let extra='';
-  if(activeExpenseCat==='Staff/Labour Salary')extra=`<div class="row"><div><label class="fl">Staff / Labour Name</label><input id="exStaff"></div><div><label class="fl">Monthly Salary Amt (₹)</label><input id="exSal" type="number" step="0.01"></div><div><label class="fl">Days Worked</label><input id="exDays" type="number"></div><div><label class="fl">Absent Days</label><input id="exAbs" type="number"></div></div>`;
-  else if(activeExpenseCat==='Porter / Tempo Charges')extra=`<div class="row"><div><label class="fl">Invoice No.</label><input id="exInvNo"></div><div><label class="fl">Customer Name</label><input id="exCustName"></div></div>`;
-  else if(activeExpenseCat==='Transport Unloading Charge')extra=`<div class="row"><div><label class="fl">Transport Name</label><input id="exTrans" list="transDL"></div><div><label class="fl">Qty (Boxes)</label><input id="exQty" type="number" oninput="const q=Number(this.value)||0,r=Number(document.getElementById('exRateBox')?.value)||0;if(q>0&&r>0)document.getElementById('exAmt').value=(q*r).toFixed(2);"></div><div><label class="fl">Rate per Box (₹)</label><input id="exRateBox" type="number" step="0.01" oninput="const q=Number(document.getElementById('exQty')?.value)||0,r=Number(this.value)||0;if(q>0&&r>0)document.getElementById('exAmt').value=(q*r).toFixed(2);"></div></div><datalist id="transDL">${DB.transportRates.map(r=>`<option value="${esc(r.transportName)}">`).join('')}</datalist>`;
-  else if(activeExpenseCat==='Other Warehouse Expense')extra=`<div><label class="fl">Expense Name</label><input id="exOtherName"></div>`;
-  document.getElementById('contentArea').innerHTML=`<div class="subtabs">${WAREHOUSES.map(w=>{const tot=DB.expenses.filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0);return `<button class="subtab-btn ${w.id===activeWarehouse?'active':''}" onclick="activeWarehouse='${w.id}';renderExpenses();"><div>${esc(w.label)}</div><div style="font-size:13px;opacity:.88;margin-top:4px;">${fmt(tot)}</div></button>`;}).join('')}</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><strong>${esc(WAREHOUSES.find(w=>w.id===activeWarehouse)?.label||'')} — Total: <span class="amt out">${fmt(whTotal)}</span></strong><label class="btn outline small" style="margin:0;">🔒 Attach & Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label></div><div class="exp-cats">${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}</div>${extra}<div class="row"><div><label class="fl">Date *</label><input id="exDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div><label class="fl">Amount (₹) *</label><input id="exAmt" type="number" step="0.01"></div><div><label class="fl">Remark</label><input id="exRemark"></div></div><div id="exDocStatus" class="muted-small" style="margin-top:6px;"></div><button class="btn success" style="margin-top:12px;" onclick="saveExpenseRecord()">+ Save ${esc(activeExpenseCat)}</button></div><div class="card"><strong>Entries — ${esc(activeExpenseCat)} (${catRows.length})</strong><table style="margin-top:10px;"><tr><th>Date</th><th>Details</th><th>Amount</th><th>Remark</th><th>Docs</th><th>Delete</th></tr>${catRows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<tr><td>${esc(e.date||'')}</td><td>${esc(e.meta||'—')}</td><td class="amt out">${fmt(e.amount)}</td><td>${esc(e.remark||'')}</td><td>${(e.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td><td><button class="btn danger small" onclick="deleteExpense('${e.id}')">✕</button></td></tr>`).join('')}</table></div>`;
+  if(activeExpenseCat==='Staff/Labour Salary') extra=`<div class="row"><div><label class="fl">Staff / Labour Name</label><input id="exStaff"></div><div><label class="fl">Monthly Salary Amt (₹)</label><input id="exSal" type="number" step="0.01"></div><div><label class="fl">Days Worked</label><input id="exDays" type="number"></div><div><label class="fl">Absent Days</label><input id="exAbs" type="number"></div></div>`;
+  else if(activeExpenseCat==='Porter / Tempo Charges') extra=`<div class="row"><div><label class="fl">Invoice No.</label><input id="exInvNo"></div><div><label class="fl">Customer Name</label><input id="exCustName"></div></div>`;
+  else if(activeExpenseCat==='Transport Unloading Charge') extra=`<div class="row"><div><label class="fl">Transport Name</label><input id="exTrans" list="transDL"></div><div><label class="fl">Qty (Boxes)</label><input id="exQty" type="number" oninput="calcTransportRate()"></div><div><label class="fl">Rate per Box (₹)</label><input id="exRateBox" type="number" step="0.01" oninput="calcTransportRate()"></div></div><datalist id="transDL">${DB.transportRates.map(r=>`<option value="${esc(r.transportName)}">`).join('')}</datalist>`;
+  else if(activeExpenseCat==='Other Warehouse Expense') extra=`<div><label class="fl">Expense Name</label><input id="exOtherName"></div>`;
+  document.getElementById('contentArea').innerHTML=`
+    <div class="subtabs">${WAREHOUSES.map(w=>{const tot=DB.expenses.filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0);return `<button class="subtab-btn ${w.id===activeWarehouse?'active':''}" onclick="activeWarehouse='${w.id}';renderExpenses();"><div>${esc(w.label)}</div><div style="font-size:13px;opacity:.88;margin-top:4px;">${fmt(tot)}</div></button>`;}).join('')}</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><strong>${esc(WAREHOUSES.find(w=>w.id===activeWarehouse)?.label||'')} — Total: <span class="amt out">${fmt(whTotal)}</span></strong><label class="btn outline small" style="margin:0;">🔒 Attach & Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label></div>
+      <div class="exp-cats">${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}</div>
+      ${extra}
+      <div class="row"><div><label class="fl">Date *</label><input id="exDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div><label class="fl">Amount (₹) *</label><input id="exAmt" type="number" step="0.01"></div><div><label class="fl">Remark</label><input id="exRemark"></div></div>
+      <div id="exDocStatus" class="muted-small" style="margin-top:6px;"></div>
+      <button class="btn success" style="margin-top:12px;" onclick="saveExpenseRecord()">+ Save ${esc(activeExpenseCat)}</button>
+    </div>
+    <div class="card"><strong>Entries — ${esc(activeExpenseCat)} (${catRows.length})</strong><table style="margin-top:10px;"><tr><th>Date</th><th>Details</th><th>Amount</th><th>Remark</th><th>Docs</th><th>Delete</th></tr>${catRows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<tr><td>${esc(e.date||'')}</td><td>${esc(e.meta||'—')}</td><td class="amt out">${fmt(e.amount)}</td><td>${esc(e.remark||'')}</td><td>${(e.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td><td><button class="btn danger small" onclick="deleteExpense('${e.id}')">✕</button></td></tr>`).join('')}</table></div>
+    <div class="card"><strong>Saved Transport Rates (Future Records)</strong><table style="margin-top:10px;"><tr><th>Transport Name</th><th>Last Rate / Box</th><th>Last Qty</th><th>Date</th></tr>${DB.transportRates.slice(0,25).map(r=>`<tr><td>${esc(r.transportName)}</td><td class="amt in">${fmt(r.ratePerBox)}</td><td>${r.qty}</td><td>${esc(r.date||'')}</td></tr>`).join('')}</table></div>`;
 }
-async function attachExpenseDoc(file){if(!file)return;const res=await readImageTextSmart(file);const id=await encryptFileToVault(file,'expense',res.text);pendingExpenseDocIds.push(id);const st=document.getElementById('exDocStatus');if(st)st.textContent=`🔒 Encrypted & attached: ${file.name}`;}
-function saveExpenseRecord(){const date=document.getElementById('exDate').value||new Date().toISOString().slice(0,10),amount=Number(document.getElementById('exAmt').value)||0,remark=document.getElementById('exRemark').value.trim();if(amount<=0)return alert('Enter a valid amount');let meta='';if(activeExpenseCat==='Staff/Labour Salary')meta=`Staff: ${document.getElementById('exStaff')?.value.trim()||''} | Sal: ₹${document.getElementById('exSal')?.value||''} | Worked: ${document.getElementById('exDays')?.value||''}d | Absent: ${document.getElementById('exAbs')?.value||''}d`;else if(activeExpenseCat==='Porter / Tempo Charges')meta=`Inv: ${document.getElementById('exInvNo')?.value.trim()||'-'} | Cust: ${document.getElementById('exCustName')?.value.trim()||'-'}`;else if(activeExpenseCat==='Transport Unloading Charge'){const tn=document.getElementById('exTrans')?.value.trim()||'',q=Number(document.getElementById('exQty')?.value)||0,rb=Number(document.getElementById('exRateBox')?.value)||0;meta=`Transport: ${tn} | Qty: ${q} | Rate/Box: ₹${rb}`;if(tn)DB.transportRates.unshift({id:uid(),transportName:tn,qty:q,ratePerBox:rb,date});}else if(activeExpenseCat==='Other Warehouse Expense')meta=document.getElementById('exOtherName')?.value.trim()||'Other';DB.expenses.unshift({id:uid(),warehouseId:activeWarehouse,category:activeExpenseCat,date,amount,remark,meta,docIds:[...pendingExpenseDocIds],addedBy:currentMember?.id||null});pendingExpenseDocIds=[];logAct('Expense Added',`${activeExpenseCat} | ₹${amount}`);schedulePush();renderExpenses();}
-function deleteExpense(id){if(!confirm('Delete this expense entry?'))return;DB.expenses=DB.expenses.filter(e=>e.id!==id);schedulePush();renderExpenses();}
+let pendingExpenseDocIds=[];
+async function attachExpenseDoc(file){ if(!file) return; const res=await readImageTextSmart(file); const id=await encryptFileToVault(file,'expense',res.text); pendingExpenseDocIds.push(id); const st=document.getElementById('exDocStatus'); if(st) st.textContent=`🔒 Encrypted & attached: ${file.name} (${res.engine})`; }
+function calcTransportRate(){ const q=Number(document.getElementById('exQty')?.value)||0, r=Number(document.getElementById('exRateBox')?.value)||0; if(q>0&&r>0) document.getElementById('exAmt').value=(q*r).toFixed(2); }
+function saveExpenseRecord(){
+  const date=document.getElementById('exDate').value||new Date().toISOString().slice(0,10), amount=Number(document.getElementById('exAmt').value)||0, remark=document.getElementById('exRemark').value.trim();
+  if(amount<=0) return alert('Enter a valid amount');
+  let meta='';
+  if(activeExpenseCat==='Staff/Labour Salary') meta=`Staff: ${document.getElementById('exStaff')?.value.trim()||''} | Sal: ₹${document.getElementById('exSal')?.value||''} | Worked: ${document.getElementById('exDays')?.value||''}d | Absent: ${document.getElementById('exAbs')?.value||''}d`;
+  else if(activeExpenseCat==='Porter / Tempo Charges') meta=`Inv: ${document.getElementById('exInvNo')?.value.trim()||'-'} | Cust: ${document.getElementById('exCustName')?.value.trim()||'-'}`;
+  else if(activeExpenseCat==='Transport Unloading Charge'){ const tn=document.getElementById('exTrans')?.value.trim()||'', q=Number(document.getElementById('exQty')?.value)||0, rb=Number(document.getElementById('exRateBox')?.value)||0; meta=`Transport: ${tn} | Qty: ${q} | Rate/Box: ₹${rb}`; if(tn) DB.transportRates.unshift({id:uid(),transportName:tn,qty:q,ratePerBox:rb,date}); }
+  else if(activeExpenseCat==='Other Warehouse Expense') meta=document.getElementById('exOtherName')?.value.trim()||'Other';
+  DB.expenses.unshift({id:uid(),warehouseId:activeWarehouse,category:activeExpenseCat,date,amount,remark,meta,docIds:[...pendingExpenseDocIds],addedBy:currentMember?.id||null});
+  pendingExpenseDocIds=[]; logAct('Expense Added',`${activeExpenseCat} | ₹${amount}`); schedulePush(); renderExpenses();
+}
+function deleteExpense(id){ if(!confirm('Delete this expense entry?')) return; DB.expenses=DB.expenses.filter(e=>e.id!==id); schedulePush(); renderExpenses(); }
 
-function renderCustomers(){document.getElementById('contentArea').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Customers (${DB.customers.length})</strong><button class="btn small" onclick="openCustomerModal()">+ Add Customer</button></div><div class="card"><table><tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>${DB.customers.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'—')}</td><td>${fmt(DB.openingBalances[c.id]||0)}</td><td class="amt in">${fmt(custBal(c.id))}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button><button class="btn danger small" onclick="deleteCustomer('${c.id}')">Delete</button></td></tr>`).join('')}</table></div>`;}
-function openCustomerModal(id){const c=id?DB.customers.find(x=>x.id===id):null,ob=id?(DB.openingBalances[id]||0):0;const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3><label class="fl">Name *</label><input id="cmName" value="${esc(c?c.name:'')}"><label class="fl">Phone</label><input id="cmPhone" value="${esc(c?c.phone:'')}"><label class="fl">Address</label><input id="cmAddr" value="${esc(c?c.address:'')}"><label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}"></div>`;document.body.appendChild(bd);const m=bd.querySelector('.modal');m.innerHTML+=`<div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="const name=document.getElementById('cmName').value.trim();if(!name)return alert('Enter customer name');const phone=document.getElementById('cmPhone').value.trim(),address=document.getElementById('cmAddr').value.trim(),ob=Number(document.getElementById('cmOb').value)||0;if('${id||''}'){const x=DB.customers.find(z=>z.id==='${id||''}');if(x){x.name=name;x.phone=phone;x.address=address;}DB.openingBalances['${id||''}']=ob;}else{const nid=uid();DB.customers.push({id:nid,name,phone,address,createdAt:new Date().toISOString()});DB.openingBalances[nid]=ob;}document.getElementById('modalBackdrop')?.remove();schedulePush();renderCustomers();">Save</button></div>`;}
-async function deleteCustomer(id){const c=DB.customers.find(x=>x.id===id);if(!confirm(`Delete customer "${c?.name||id}"?`))return;DB.customers=DB.customers.filter(x=>x.id!==id);delete DB.openingBalances[id];saveLocal();try{await sb.from('customers').delete().eq('id',id);}catch(_){}schedulePush();renderCustomers();}
-function renderProducts(){document.getElementById('contentArea').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Products (${DB.products.length})</strong><button class="btn small" onclick="openProductModal()">+ Add Product</button></div><div class="card"><table><tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>${DB.products.map((p,i)=>`<tr><td><button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button> <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button></td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.productType||'Box')}</td><td>${esc((p.sizes||[]).join(', '))}</td><td class="amt in">${fmt(p.salePrice)}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>`;}
-function moveProduct(id,dir){const i=DB.products.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=DB.products.length)return;const t=DB.products[i];DB.products[i]=DB.products[j];DB.products[j]=t;saveLocal();renderProducts();}
-function openProductModal(id){const p=id?DB.products.find(x=>x.id===id):null;const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">${p?'Edit Product':'Add Product'}</h3><label class="fl">Name *</label><input id="prName" value="${esc(p?p.name:'')}"><label class="fl">Type</label><input id="prType" value="${esc(p?p.productType:'Box')}"><label class="fl">Sizes</label><input id="prSizes" value="${esc(p?(p.sizes||[]).join(', '):'XS, S, M, L, XL')}"><label class="fl">Sale Price (₹)</label><input id="prPrice" type="number" step="0.01" value="${p?p.salePrice:0}"></div>`;document.body.appendChild(bd);const m=bd.querySelector('.modal');m.innerHTML+=`<div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="const name=document.getElementById('prName').value.trim();if(!name)return alert('Enter name');const productType=document.getElementById('prType').value.trim()||'Box',sizes=document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean),salePrice=Number(document.getElementById('prPrice').value)||0;if('${id||''}'){const x=DB.products.find(z=>z.id==='${id||''}');if(x){x.name=name;x.productType=productType;x.sizes=sizes;x.salePrice=salePrice;}}else DB.products.push({id:uid(),name,productType,sizes,salePrice,createdAt:new Date().toISOString()});document.getElementById('modalBackdrop')?.remove();schedulePush();renderProducts();">Save</button></div>`;}
-async function deleteProduct(id){const p=DB.products.find(x=>x.id===id);if(!confirm(`Delete product "${p?.name||id}"?`))return;DB.products=DB.products.filter(x=>x.id!==id);saveLocal();try{await sb.from('products').delete().eq('id',id);}catch(_){}schedulePush();renderProducts();}
-function renderMembersAndDevices(){document.getElementById('contentArea').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>Members (${DB.members.length})</strong><button class="btn small" onclick="const n=prompt('Enter new member name:');if(n&&n.trim()){DB.members.push({id:uid(),name:n.trim(),pin:'',createdAt:new Date().toISOString()});logAct('Member Added',n.trim());schedulePush();renderMembersAndDevices();}">+ Add Member</button></div><table><tr><th>Name</th><th>Joined</th><th>Action</th></tr>${DB.members.map(m=>`<tr><td><strong>${esc(m.name)}</strong></td><td>${esc((m.createdAt||'').slice(0,10))}</td><td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td></tr>`).join('')}</table></div><div class="card"><strong>Activity & Device History</strong><table style="margin-top:10px;"><tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(new Date(l.time).toLocaleString('en-IN'))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}</table></div>`;}
-async function deleteMember(id){const m=DB.members.find(x=>x.id===id);if(!m)return;if(DB.members.length<=1)return alert('At least one member must remain.');if(!confirm(`Delete member "${m.name}"?`))return;DB.members=DB.members.filter(x=>x.id!==id);saveLocal();try{await sb.from('members').delete().eq('id',id);}catch(_){}logAct('Member Deleted',m.name);schedulePush();renderMembersAndDevices();}
-function renderSettings(){const key=localStorage.getItem(GEMINI_KEY)||'',docs=DB.encryptedDocs||[];document.getElementById('contentArea').innerHTML=`<div class="card"><strong>System</strong><p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${esc(getDevice())}</strong> | PINs: Sales <code>0000</code>, Payments <code>1234</code></p><button class="btn outline small" onclick="pullFromSupabase(true)">🔄 Pull latest now</button> <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button> <button class="btn outline small" onclick="exportJsonBackup()">📥 Export JSON</button></div><div class="card"><strong>🤖 AI Vision Key (Optional — Free English Tesseract runs without key)</strong><label class="fl">Gemini API Key (AIza... only)</label><input id="gk" type="password" value="${esc(key)}"><div style="display:flex;gap:8px;margin-top:10px;"><button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button><button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button></div></div><div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong><table style="margin-top:10px;"><tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc((d.createdAt||'').slice(0,10))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt & Download</button></td></tr>`).join('')}</table></div>`;}
-function handleGlobalSearch(q){if(!q)return;const m=DB.customers.find(c=>c.name.toLowerCase().includes(q.toLowerCase()));if(m&¤tView!=='customers')invoiceCustomerId=m.id;}
+/* ---------------- Customers, Products, Members+Devices, Settings ---------------- */
+function renderCustomers(){ document.getElementById('contentArea').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Customers (${DB.customers.length})</strong><button class="btn small" onclick="openCustomerModal()">+ Add Customer</button></div><div class="card"><table><tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>${DB.customers.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'—')}</td><td>${fmt(DB.openingBalances[c.id]||0)}</td><td class="amt in">${fmt(custBal(c.id))}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button><button class="btn danger small" onclick="deleteCustomer('${c.id}')">Delete</button></td></tr>`).join('')}</table></div>`; }
+function openCustomerModal(id){ const c=id?DB.customers.find(x=>x.id===id):null, ob=id?(DB.openingBalances[id]||0):0; const bd=document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop'; bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3><label class="fl">Name *</label><input id="cmName" value="${esc(c?c.name:'')}"><label class="fl">Phone</label><input id="cmPhone" value="${esc(c?c.phone:'')}"><label class="fl">Address</label><input id="cmAddr" value="${esc(c?c.address:'')}"><label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}"><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveCustomer('${id||''}')">Save</button></div></div>`; document.body.appendChild(bd); }
+async function saveCustomer(id){ const name=document.getElementById('cmName').value.trim(); if(!name) return alert('Enter customer name'); const phone=document.getElementById('cmPhone').value.trim(), address=document.getElementById('cmAddr').value.trim(), ob=Number(document.getElementById('cmOb').value)||0; if(id){const c=DB.customers.find(x=>x.id===id);if(c){c.name=name;c.phone=phone;c.address=address;}DB.openingBalances[id]=ob;}else{const nid=uid();DB.customers.push({id:nid,name,phone,address,createdAt:new Date().toISOString()});DB.openingBalances[nid]=ob;} document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderCustomers(); }
+async function deleteCustomer(id){ const c=DB.customers.find(x=>x.id===id); if(!confirm(`Delete customer "${c?.name||id}"?`)) return; DB.customers=DB.customers.filter(x=>x.id!==id); delete DB.openingBalances[id]; saveLocal(); try{await sb.from('customers').delete().eq('id',id);}catch(_){} schedulePush(); renderCustomers(); }
+function renderProducts(){ document.getElementById('contentArea').innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Products (${DB.products.length})</strong><button class="btn small" onclick="openProductModal()">+ Add Product</button></div><div class="card"><table><tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>${DB.products.map((p,i)=>`<tr><td><button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button> <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button></td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.productType||'Box')}</td><td>${esc((p.sizes||[]).join(', '))}</td><td class="amt in">${fmt(p.salePrice)}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>`; }
+function moveProduct(id,dir){ const i=DB.products.findIndex(x=>x.id===id),j=i+dir; if(i<0||j<0||j>=DB.products.length) return; const t=DB.products[i];DB.products[i]=DB.products[j];DB.products[j]=t; saveLocal(); renderProducts(); }
+function openProductModal(id){ const p=id?DB.products.find(x=>x.id===id):null; const bd=document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop'; bd.innerHTML=`<div class="modal"><h3 style="margin-top:0;">${p?'Edit Product':'Add Product'}</h3><label class="fl">Name *</label><input id="prName" value="${esc(p?p.name:'')}"><label class="fl">Type</label><input id="prType" value="${esc(p?p.productType:'Box')}"><label class="fl">Sizes</label><input id="prSizes" value="${esc(p?(p.sizes||[]).join(', '):'XS, S, M, L, XL')}"><label class="fl">Sale Price (₹)</label><input id="prPrice" type="number" step="0.01" value="${p?p.salePrice:0}"><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveProduct('${id||''}')">Save</button></div></div>`; document.body.appendChild(bd); }
+function saveProduct(id){ const name=document.getElementById('prName').value.trim(); if(!name) return alert('Enter name'); const productType=document.getElementById('prType').value.trim()||'Box', sizes=document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean), salePrice=Number(document.getElementById('prPrice').value)||0; if(id){const p=DB.products.find(x=>x.id===id);if(p){p.name=name;p.productType=productType;p.sizes=sizes;p.salePrice=salePrice;}}else DB.products.push({id:uid(),name,productType,sizes,salePrice,createdAt:new Date().toISOString()}); document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderProducts(); }
+async function deleteProduct(id){ const p=DB.products.find(x=>x.id===id); if(!confirm(`Delete product "${p?.name||id}"?`)) return; DB.products=DB.products.filter(x=>x.id!==id); saveLocal(); try{await sb.from('products').delete().eq('id',id);}catch(_){} schedulePush(); renderProducts(); }
+function renderMembersAndDevices(){ document.getElementById('contentArea').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>Members (${DB.members.length})</strong><button class="btn small" onclick="addMemberPrompt()">+ Add Member</button></div><table><tr><th>Name</th><th>Joined</th><th>Action</th></tr>${DB.members.map(m=>`<tr><td><strong>${esc(m.name)}</strong></td><td>${esc((m.createdAt||'').slice(0,10))}</td><td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td></tr>`).join('')}</table></div><div class="card"><strong>Activity & Device History</strong><table style="margin-top:10px;"><tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(new Date(l.time).toLocaleString('en-IN'))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}</table></div>`; }
+function addMemberPrompt(){ const name=prompt('Enter new member name:'); if(!name||!name.trim()) return; DB.members.push({id:uid(),name:name.trim(),pin:'',createdAt:new Date().toISOString()}); logAct('Member Added',name.trim()); schedulePush(); renderMembersAndDevices(); }
+async function deleteMember(id){ const m=DB.members.find(x=>x.id===id); if(!m) return; if(DB.members.length<=1) return alert('At least one member must remain.'); if(!confirm(`Delete member "${m.name}"?`)) return; DB.members=DB.members.filter(x=>x.id!==id); saveLocal(); try{await sb.from('members').delete().eq('id',id);}catch(_){} logAct('Member Deleted',m.name); schedulePush(); renderMembersAndDevices(); }
+function renderSettings(){ const key=localStorage.getItem(GEMINI_KEY)||'', docs=DB.encryptedDocs||[]; document.getElementById('contentArea').innerHTML=`<div class="card"><strong>System</strong><p class="muted-small">Build: <code>${APP_BUILD}</code> | Device: <strong>${esc(getDevice())}</strong> | Edit PINs: Sales <code>0000</code>, Payments <code>1234</code></p><button class="btn outline small" onclick="pullFromSupabase(true)">🔄 Pull latest now</button><button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button><button class="btn outline small" onclick="exportJsonBackup()">📥 Export JSON</button></div><div class="card"><strong>🤖 AI Vision Key (Optional — Free English Tesseract runs without key)</strong><label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label><input id="gk" type="password" value="${esc(key)}" placeholder="Paste API key"><div style="display:flex;gap:8px;margin-top:10px;"><button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button><button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button></div></div><div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong><table style="margin-top:10px;"><tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc((d.createdAt||'').slice(0,10))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt & Download</button></td></tr>`).join('')}</table></div>`; }
+function handleGlobalSearch(q){ if(!q) return; const match=DB.customers.find(c=>c.name.toLowerCase().includes(q.toLowerCase())); if(match && currentView!=='customers') invoiceCustomerId=match.id; }
 
-renderLogin();pullFromSupabase(true);
-if(sb){sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>pullFromSupabase(false),2000);}).subscribe();}
-setInterval(()=>{if(document.visibilityState==='visible')pullFromSupabase(false);},60000);
+renderLogin();
+pullFromSupabase(true);
+if(sb){ sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(()=>pullFromSupabase(false),2000); }).subscribe(); }
+setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
 </script>
 </body>
-</html>
+</html>'''
