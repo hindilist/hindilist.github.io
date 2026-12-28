@@ -791,5 +791,84 @@ sb.channel('hl-clean').on('postgres_changes',{ event:'*', schema:'public' }, ()=
 }).subscribe();
 setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
 </script>
+  <!-- ADD-ON START: Second view / OCR Lab (safe to append before </body>) -->
+<script>
+(function () {
+  if (window.__HL_ADDON_V2__) return;
+  window.__HL_ADDON_V2__ = true;
+
+  // 1. Add a "2nd Page (OCR Lab)" button to the sidebar if present
+  const nav = document.querySelector('.sidebar .nav');
+  const content = document.getElementById('contentArea');
+  const titleEl = document.getElementById('viewTitle');
+  if (!nav || !content) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.view = 'ocrlab2';
+  btn.textContent = '🧪 2nd Page (OCR Lab)';
+  btn.onclick = function () {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (titleEl) titleEl.textContent = 'OCR Lab (Page 2)';
+
+    content.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0;">Second Page — Clean OCR & Row Sender</h3>
+        <p class="muted-small">Upload a bill photo, preview cleaned text, edit lines, and send straight into Sale Estimation.</p>
+        <input type="file" id="labFile" accept="image/*">
+        <div id="labStatus" class="muted-small" style="margin-top:8px;"></div>
+        <textarea id="labText" rows="8" style="margin-top:10px;" placeholder="Nitrile M 100
+Latex PF S 10"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn" id="labSendBtn" type="button">Send Lines to Sale Estimation</button>
+        </div>
+      </div>
+    `;
+
+    const fileInput = document.getElementById('labFile');
+    const statusEl = document.getElementById('labStatus');
+    const textEl = document.getElementById('labText');
+
+    fileInput.addEventListener('change', async function () {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      if (typeof Tesseract === 'undefined') {
+        statusEl.textContent = 'Tesseract is not loaded on this page.';
+        return;
+      }
+      statusEl.textContent = 'Reading image...';
+      try {
+        const res = await Tesseract.recognize(f, 'eng');
+        textEl.value = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        statusEl.textContent = 'Done. Edit any wrong words above, then click Send.';
+      } catch (err) {
+        statusEl.textContent = 'OCR error: ' + (err && err.message ? err.message : err);
+      }
+    });
+
+    document.getElementById('labSendBtn').addEventListener('click', function () {
+      const lines = textEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return alert('No lines to send.');
+      if (Array.isArray(window.invoiceItems) && typeof window.uid === 'function') {
+        window.invoiceItems = lines.map(line => ({
+          id: window.uid(),
+          productId: '',
+          name: line,
+          size: 'Mix',
+          qty: 1,
+          rate: 0
+        }));
+      }
+      if (typeof window.switchView === 'function') {
+        window.switchView('saleinvoice');
+      }
+    });
+  };
+
+  nav.appendChild(btn);
+})();
+</script>
+<!-- ADD-ON END -->
 </body>
 </html>
