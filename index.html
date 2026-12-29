@@ -140,11 +140,11 @@ tr:hover td{background:#F8FBFC;}
     <div class="nav">
       <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard &amp; Reports</button>
       <button data-view="saleinvoice" onclick="switchView('saleinvoice')">🧾 Sale Estimation</button>
-      <button data-view="purchase" onclick="switchView('purchase')">🛒 Purchase Estimation</button>
       <button data-view="paymentreceived" onclick="switchView('paymentreceived')">💰 Payment Estimation</button>
       <button data-view="expenses" onclick="switchView('expenses')">🏭 Warehouse Expenses</button>
       <button data-view="customers" onclick="switchView('customers')">👥 Customers</button>
       <button data-view="products" onclick="switchView('products')">📦 Products</button>
+      <button data-view="purchase" onclick="switchView('purchase')">🛒 Purchase Estimation</button>
       <button data-view="members" onclick="switchView('members')">🧑‍🤝‍🧑 Members</button>
       <button data-view="devices" onclick="switchView('devices')">💻 Device History</button>
       <button data-view="settings" onclick="switchView('settings')">⚙️ Settings &amp; Sync</button>
@@ -177,8 +177,21 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-29 erp-suite-v6-glovemeds-purchase';
-const LOGO_SRC = './GloveMeds Logo.png';
+const APP_BUILD = '2026-12-29 erp-suite-v7-glovemeds-svg';
+/* Self-contained inline SVG logo — always renders in Sale Estimation, View modal & Print/PDF without external files */
+const GLOVEMEDS_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" style="height:54px;width:auto;display:block;" role="img" aria-label="GloveMeds">
+  <text x="4" y="54" font-family="'Segoe UI',Arial,sans-serif" font-size="52" font-weight="800" fill="#1D3E8F" letter-spacing="-1.5">GloveMeds</text>
+  <text x="276" y="24" font-family="'Segoe UI',Arial,sans-serif" font-size="14" font-weight="800" fill="#1D3E8F">TM</text>
+  <rect x="44" y="62" width="218" height="24" rx="2" fill="#1D3E8F"/>
+  <text x="153" y="79" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#FFFFFF" letter-spacing="0.4">Safety Fits like a Glove</text>
+</svg>`;
+const GLOVEMEDS_LOGO_SMALL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" style="height:40px;width:auto;display:block;" role="img" aria-label="GloveMeds">
+  <text x="4" y="54" font-family="'Segoe UI',Arial,sans-serif" font-size="52" font-weight="800" fill="#1D3E8F" letter-spacing="-1.5">GloveMeds</text>
+  <text x="276" y="24" font-family="'Segoe UI',Arial,sans-serif" font-size="14" font-weight="800" fill="#1D3E8F">TM</text>
+  <rect x="44" y="62" width="218" height="24" rx="2" fill="#1D3E8F"/>
+  <text x="153" y="79" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#FFFFFF" letter-spacing="0.4">Safety Fits like a Glove</text>
+</svg>`;
+
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
@@ -415,7 +428,7 @@ async function readImageTextSmart(file){
   return { text: `[PDF/File attached: ${file.name}]`, engine:'Encrypted Vault Only' };
 }
 
-/* ---------------- Sale Invoice Single View & Print (GloveMeds Logo) ---------------- */
+/* ---------------- Sale Invoice Single View & Print (Embedded GloveMeds Logo) ---------------- */
 function viewSaleInvoice(id){
   const tx = (DB.transactions||[]).find(t=>t.id===id);
   if(!tx) return;
@@ -427,7 +440,7 @@ function viewSaleInvoice(id){
   bd.innerHTML = `<div class="modal" style="width:740px;padding:0;overflow:hidden;">
     <div id="invPrintCard" style="background:#fff;padding:24px;">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--primary-dark);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
-        <img src="${LOGO_SRC}" alt="GloveMeds" style="height:54px;object-fit:contain;" onerror="this.style.display='none'">
+        <div>${GLOVEMEDS_LOGO_SVG}</div>
         <div style="text-align:right;">
           <div style="font-size:18px;font-weight:700;color:var(--primary-dark);">${esc(tx.billNo||'INV')}</div>
           <div class="muted-small">Date: <strong>${esc(formatDMY(tx.date))}</strong></div>
@@ -467,7 +480,7 @@ function printSingleInvoice(id){
   w.document.write(`<html><head><title>${esc(tx.billNo||'Invoice')}</title></head>
   <body style="font-family:Arial,sans-serif;padding:28px;color:#173140;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #143E51;padding-bottom:14px;margin-bottom:18px;">
-      <img src="${LOGO_SRC}" alt="GloveMeds" style="height:58px;object-fit:contain;">
+      <div>${GLOVEMEDS_LOGO_SVG}</div>
       <div style="text-align:right;">
         <div style="font-size:20px;font-weight:700;color:#143E51;">${esc(tx.billNo||'INV')}</div>
         <div style="font-size:13px;color:#5C7686;">Date: ${esc(formatDMY(tx.date))}</div>
@@ -719,7 +732,7 @@ function requirePin(expectedPin, label){
   return true;
 }
 
-/* ---------------- Sales (FIXED: Typing in QTY & RATE does not lose focus) ---------------- */
+/* ---------------- Sales ---------------- */
 function getRateFor(custId, item, fallback){
   const mem = getRememberedRateInfo(custId, item);
   if(mem && Number(mem.rate)>0) return Number(mem.rate);
@@ -755,7 +768,7 @@ function renderSales(){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
         <div style="display:flex;align-items:center;gap:12px;">
-          <img src="${LOGO_SRC}" alt="GloveMeds" style="height:40px;object-fit:contain;" onerror="this.style.display='none'">
+          <div>${GLOVEMEDS_LOGO_SMALL_SVG}</div>
           <h3 style="margin:0;">New Sale Estimation</h3>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -925,7 +938,7 @@ function saveEditedSale(id){
   schedulePush(); renderSales();
 }
 
-/* ---------------- NEW TAB: Purchase Estimation ---------------- */
+/* ---------------- Purchase Estimation ---------------- */
 function updatePurRowMath(idx, field, rawVal){
   const item = purItems[idx]; if(!item) return;
   const num = rawVal === '' ? 0 : Number(rawVal);
@@ -1374,15 +1387,14 @@ function handleGlobalSearch(q){
 
 renderLogin();
 pullFromSupabase(true);
-// Skip Supabase Realtime WebSocket inside Canvas preview sandbox (where wss:// is blocked)
-const isCanvasSandbox = /usercontent\.goog/i.test(location.hostname) || location.protocol === 'blob:';
-if(sb && !isCanvasSandbox){
+const isSandboxPreview = location.protocol === 'blob:' || /usercontent\.goog$/i.test(location.hostname);
+if(sb && !isSandboxPreview){
   try {
     sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{
       clearTimeout(rtTimer); rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
     }).subscribe();
   } catch(e) {
-    console.warn('Realtime skipped:', e.message);
+    console.warn('Realtime skipped:', e);
   }
 }
 setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
