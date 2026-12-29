@@ -98,6 +98,7 @@ tr:hover td{background:#F8FBFC;}
 
 .chart-box{position:relative;height:290px;}
 .vault-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF5F9;border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:11.5px;margin:2px;}
+.thumb-preview{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;}
 
 @media(max-width:960px){
   .subtabs,.grid-4{grid-template-columns:repeat(2,1fr);}
@@ -116,7 +117,7 @@ tr:hover td{background:#F8FBFC;}
   <div class="login-box">
     <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:22px;">HL</div>
     <h2 style="text-align:center;margin:0 0 4px;">Hindi List ERP</h2>
-    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales &amp; Warehouse ERP</p>
+    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales, Purchase &amp; Warehouse ERP</p>
     <div id="memberLoginList"></div>
     <button class="btn outline" style="width:100%;margin-top:8px;" onclick="document.getElementById('addMemberForm').classList.toggle('hidden')">+ Add Member</button>
     <div id="addMemberForm" class="hidden">
@@ -139,6 +140,7 @@ tr:hover td{background:#F8FBFC;}
     <div class="nav">
       <button data-view="dashboard" class="active" onclick="switchView('dashboard')">📊 Dashboard &amp; Reports</button>
       <button data-view="saleinvoice" onclick="switchView('saleinvoice')">🧾 Sale Estimation</button>
+      <button data-view="purchase" onclick="switchView('purchase')">🛒 Purchase Estimation</button>
       <button data-view="paymentreceived" onclick="switchView('paymentreceived')">💰 Payment Estimation</button>
       <button data-view="expenses" onclick="switchView('expenses')">🏭 Warehouse Expenses</button>
       <button data-view="customers" onclick="switchView('customers')">👥 Customers</button>
@@ -175,7 +177,8 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-29 erp-suite-v5-dmy-jpeg';
+const APP_BUILD = '2026-12-29 erp-suite-v6-glovemeds-purchase';
+const LOGO_SRC = './GloveMeds Logo.png';
 const SUPABASE_URL = 'https://bdiqoinozemlyrbbhjaz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
@@ -212,7 +215,7 @@ const EXPENSE_CATEGORIES = [
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const DEFAULT_DB = {
   members:[], customers:[], products:[], customerPrices:{}, openingBalances:{},
-  transactions:[], payments:[], expenses:[], transportRates:[], encryptedDocs:[], activityLog:[]
+  transactions:[], payments:[], purchases:[], expenses:[], transportRates:[], encryptedDocs:[], activityLog:[]
 };
 
 let DB = (()=>{
@@ -221,6 +224,7 @@ let DB = (()=>{
     return Object.assign(structuredClone(DEFAULT_DB), raw, {
       customerPrices: raw.customerPrices || {},
       openingBalances: raw.openingBalances || {},
+      purchases: raw.purchases || [],
       expenses: raw.expenses || [],
       transportRates: raw.transportRates || [],
       encryptedDocs: raw.encryptedDocs || [],
@@ -238,11 +242,22 @@ let currentMember = null;
 let currentView = 'dashboard';
 let activeWarehouse = WAREHOUSES[0].id;
 let activeExpenseCat = EXPENSE_CATEGORIES[0];
+
 let invoiceCustomerId = '';
 let invoiceDate = new Date().toISOString().slice(0,10);
 let invoiceNote = '';
 let invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
 let invoiceDraftDocs = [];
+
+let purSupplier = '';
+let purDate = new Date().toISOString().slice(0,10);
+let purItems = [{ id:uid(), productName:'', qty:1, rate:0 }];
+let purPaymentMade = '';
+let purPaymentMode = 'GPay';
+let purNote = '';
+let purProofName = '';
+let purProofData = '';
+
 let lastReadText = '';
 let highlightTxId = null;
 let highlightPayId = null;
@@ -350,15 +365,9 @@ async function encryptFileToVault(file, tag, extractedText=''){
   const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, buf);
   const rawKey = await crypto.subtle.exportKey('raw', key);
   const doc = {
-    id: uid(),
-    name: file.name,
-    mime: file.type || 'application/octet-stream',
-    size: file.size,
-    tag: tag || 'general',
-    extractedText: (extractedText||'').slice(0, 1500),
-    iv: Array.from(iv),
-    key: Array.from(new Uint8Array(rawKey)),
-    data: Array.from(new Uint8Array(cipher)),
+    id: uid(), name: file.name, mime: file.type || 'application/octet-stream', size: file.size,
+    tag: tag || 'general', extractedText: (extractedText||'').slice(0, 1500),
+    iv: Array.from(iv), key: Array.from(new Uint8Array(rawKey)), data: Array.from(new Uint8Array(cipher)),
     createdAt: new Date().toISOString()
   };
   DB.encryptedDocs = DB.encryptedDocs || [];
@@ -375,57 +384,13 @@ async function downloadDecryptedDoc(docId){
     const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:new Uint8Array(doc.iv) }, key, new Uint8Array(doc.data));
     const blob = new Blob([plain], { type: doc.mime || 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = doc.name;
+    const a = document.createElement('a'); a.href = url; a.download = doc.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1500);
   }catch(e){ alert('Decrypt failed: ' + e.message); }
 }
 
-/* ---------------- Image Pre-Processing + Multi-Engine OCR ---------------- */
-async function preprocessCanvasForOcr(file){
-  const url = URL.createObjectURL(file);
-  const img = await new Promise((res,rej)=>{ const el=new Image(); el.onload=()=>res(el); el.onerror=rej; el.src=url; });
-  URL.revokeObjectURL(url);
-  const scale = img.width < 1300 ? 1300 / img.width : 1;
-  const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const ctx = c.getContext('2d', { willReadFrequently:true });
-  ctx.drawImage(img, 0, 0, w, h);
-  const id = ctx.getImageData(0, 0, w, h);
-  const d = id.data;
-  const lum = new Float32Array(w*h);
-  let minL=255, maxL=0;
-  for(let i=0,p=0;i<d.length;i+=4,p++){
-    const v = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-    lum[p]=v; if(v<minL)minL=v; if(v>maxL)maxL=v;
-  }
-  const span = Math.max(maxL-minL, 1);
-  for(let p=0;p<lum.length;p++){
-    let v = ((lum[p]-minL)/span)*255;
-    lum[p] = v < 150 ? v*0.72 : Math.min(255, v*1.12);
-  }
-  const lineRows = new Set();
-  for(let y=0;y<h;y++){
-    let dark=0;
-    for(let x=0;x<w;x++) if(lum[y*w+x]<145) dark++;
-    if(dark > w*0.52) lineRows.add(y);
-  }
-  for(let y=0;y<h;y++){
-    for(let x=0;x<w;x++){
-      const idx=y*w+x; let v=lum[idx];
-      if(lineRows.has(y)){
-        const up=y>0?lum[(y-1)*w+x]:255, dn=y<h-1?lum[(y+1)*w+x]:255;
-        if(up>170 && dn>170) v=255;
-      }
-      const out = v<145?0:255;
-      const p=idx*4; d[p]=d[p+1]=d[p+2]=out; d[p+3]=255;
-    }
-  }
-  ctx.putImageData(id,0,0);
-  return await new Promise(r=>c.toBlob(r,'image/png'));
-}
-
+/* ---------------- OCR ---------------- */
 async function readImageTextSmart(file){
   let text = '';
   const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
@@ -443,127 +408,83 @@ async function readImageTextSmart(file){
     }catch(_){}
   }
   if(!isPdf && typeof Tesseract !== 'undefined'){
-    const cleanBlob = await preprocessCanvasForOcr(file);
-    const { data } = await Tesseract.recognize(cleanBlob, 'eng');
-    text = (data?.text || '').split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>1 && !/^[=~—\-|\\]+$/.test(l)).join('\n');
-    return { text, engine:'Preprocessed Tesseract OCR' };
+    const { data } = await Tesseract.recognize(file, 'eng');
+    text = (data?.text || '').split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>1).join('\n');
+    return { text, engine:'Tesseract OCR' };
   }
   return { text: `[PDF/File attached: ${file.name}]`, engine:'Encrypted Vault Only' };
 }
 
-/* ---------------- Sale Invoice JPEG Generator & Viewer ---------------- */
-function generateInvoiceJpeg(tx, autoDownload=true){
-  const cust = (DB.customers||[]).find(c=>c.id===tx.customerId);
-  const items = tx.items || [];
-  const canvas = document.createElement('canvas');
-  const width = 900;
-  const rowH = 44;
-  const height = 290 + Math.max(1, items.length) * rowH;
-  canvas.width = width;
-  canvas.height = height;
-
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = '#143E51';
-  ctx.fillRect(0, 0, width, 90);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 26px Arial, sans-serif';
-  ctx.fillText('SALE INVOICE', 32, 44);
-  ctx.font = '15px Arial, sans-serif';
-  ctx.fillText(`${tx.billNo || 'INV'}   |   Date: ${formatDMY(tx.date)}`, 32, 72);
-
-  ctx.fillStyle = '#173140';
-  ctx.font = 'bold 17px Arial, sans-serif';
-  ctx.fillText(`Customer: ${cust?.name || '—'}`, 32, 128);
-  if(tx.note){
-    ctx.fillStyle = '#5C7686';
-    ctx.font = '14px Arial, sans-serif';
-    ctx.fillText(`Note: ${tx.note}`, 32, 154);
-  }
-
-  const y = 194;
-  ctx.fillStyle = '#EEF5F9';
-  ctx.fillRect(32, y - 24, width - 64, 34);
-  ctx.fillStyle = '#143E51';
-  ctx.font = 'bold 14px Arial, sans-serif';
-  ctx.fillText('Item', 42, y - 2);
-  ctx.fillText('Size', 470, y - 2);
-  ctx.fillText('Qty', 580, y - 2);
-  ctx.fillText('Rate', 655, y - 2);
-  ctx.fillText('Amount', 760, y - 2);
-
-  ctx.font = '14px Arial, sans-serif';
-  let totalQty = 0;
-  items.forEach((it, idx)=>{
-    const q = Number(it.qty)||0;
-    const r = Number(it.rate)||0;
-    totalQty += q;
-    const ry = y + 22 + idx * rowH;
-    ctx.fillStyle = '#173140';
-    ctx.fillText(String(it.name||'').slice(0,44), 42, ry);
-    ctx.fillText(normalizeSize(it.size||'Mix'), 470, ry);
-    ctx.fillText(String(q), 580, ry);
-    ctx.fillText(`₹${r.toFixed(2)}`, 655, ry);
-    ctx.fillText(`₹${(q*r).toFixed(2)}`, 760, ry);
-    ctx.strokeStyle = '#DCE7EC';
-    ctx.beginPath();
-    ctx.moveTo(32, ry + 12);
-    ctx.lineTo(width - 32, ry + 12);
-    ctx.stroke();
-  });
-
-  const totalY = y + 40 + items.length * rowH;
-  ctx.fillStyle = '#5C7686';
-  ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText(`Total Qty: ${totalQty}`, 32, totalY);
-  ctx.fillStyle = '#143E51';
-  ctx.font = 'bold 21px Arial, sans-serif';
-  ctx.fillText(`Total Amount: ₹${Number(tx.amount||0).toLocaleString('en-IN',{maximumFractionDigits:2})}`, 470, totalY);
-
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-  if(autoDownload){
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `${tx.billNo||'invoice'}-${formatDMY(tx.date)}.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-  return dataUrl;
-}
-
+/* ---------------- Sale Invoice Single View & Print (GloveMeds Logo) ---------------- */
 function viewSaleInvoice(id){
   const tx = (DB.transactions||[]).find(t=>t.id===id);
   if(!tx) return;
   const cust = (DB.customers||[]).find(c=>c.id===tx.customerId);
-  const jpgUrl = generateInvoiceJpeg(tx, false);
+  const totalQty = (tx.items||[]).reduce((s,i)=>s+(Number(i.qty)||0),0);
   const bd = document.createElement('div');
   bd.className = 'modal-backdrop';
   bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal" style="width:740px;">
-    <h3 style="margin-top:0;">Invoice ${esc(tx.billNo||'')} — ${esc(formatDMY(tx.date))}</h3>
-    <p class="muted-small">Customer: <strong>${esc(cust?.name||'—')}</strong>${tx.note?` | Note: ${esc(tx.note)}`:''}</p>
-    <table>
-      <tr><th>Item</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
-      ${(tx.items||[]).map(i=>`
-        <tr>
-          <td>${esc(i.name)}</td>
-          <td>${esc(normalizeSize(i.size||'Mix'))}</td>
-          <td>${Number(i.qty||0)}</td>
-          <td>${fmt(i.rate||0)}</td>
-          <td class="amt in">${fmt((i.qty||0)*(i.rate||0))}</td>
-        </tr>`).join('')}
-    </table>
-    <div style="text-align:right;margin-top:12px;font-size:18px;"><strong>Total: ${fmt(tx.amount)}</strong></div>
-    <img src="${jpgUrl}" alt="Invoice JPEG preview" style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;">
-    <div class="modal-actions">
-      <a class="btn success" download="${esc(tx.billNo||'invoice')}-${formatDMY(tx.date)}.jpg" href="${jpgUrl}">Download JPEG</a>
+  bd.innerHTML = `<div class="modal" style="width:740px;padding:0;overflow:hidden;">
+    <div id="invPrintCard" style="background:#fff;padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--primary-dark);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <img src="${LOGO_SRC}" alt="GloveMeds" style="height:54px;object-fit:contain;" onerror="this.style.display='none'">
+        <div style="text-align:right;">
+          <div style="font-size:18px;font-weight:700;color:var(--primary-dark);">${esc(tx.billNo||'INV')}</div>
+          <div class="muted-small">Date: <strong>${esc(formatDMY(tx.date))}</strong></div>
+        </div>
+      </div>
+      <p style="margin:0 0 12px;">Customer: <strong>${esc(cust?.name||'—')}</strong>${tx.note?` &nbsp;|&nbsp; Note: ${esc(tx.note)}`:''}</p>
+      <table>
+        <tr style="background:#EEF5F9;"><th>Item</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+        ${(tx.items||[]).map(i=>`
+          <tr>
+            <td>${esc(i.name)}</td>
+            <td>${esc(normalizeSize(i.size||'Mix'))}</td>
+            <td>${Number(i.qty||0)}</td>
+            <td>${fmt(i.rate||0)}</td>
+            <td class="amt in">${fmt((i.qty||0)*(i.rate||0))}</td>
+          </tr>`).join('')}
+      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:2px solid var(--border);">
+        <div class="muted-small" style="font-size:14px;"><strong>Total Qty:</strong> ${totalQty}</div>
+        <div style="font-size:20px;color:var(--primary-dark);"><strong>Total Amount: ${fmt(tx.amount)}</strong></div>
+      </div>
+    </div>
+    <div class="modal-actions" style="padding:14px 22px;background:#F4F8FA;margin:0;border-top:1px solid var(--border);">
+      <button class="btn success" onclick="printSingleInvoice('${tx.id}')">Print / Save PDF</button>
       <button class="btn outline" onclick="document.getElementById('modalBackdrop')?.remove()">Close</button>
     </div>
   </div>`;
   document.body.appendChild(bd);
+}
+
+function printSingleInvoice(id){
+  const tx = (DB.transactions||[]).find(t=>t.id===id);
+  if(!tx) return;
+  const cust = (DB.customers||[]).find(c=>c.id===tx.customerId);
+  const totalQty = (tx.items||[]).reduce((s,i)=>s+(Number(i.qty)||0),0);
+  const w = window.open('','_blank','width=780,height=840');
+  w.document.write(`<html><head><title>${esc(tx.billNo||'Invoice')}</title></head>
+  <body style="font-family:Arial,sans-serif;padding:28px;color:#173140;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #143E51;padding-bottom:14px;margin-bottom:18px;">
+      <img src="${LOGO_SRC}" alt="GloveMeds" style="height:58px;object-fit:contain;">
+      <div style="text-align:right;">
+        <div style="font-size:20px;font-weight:700;color:#143E51;">${esc(tx.billNo||'INV')}</div>
+        <div style="font-size:13px;color:#5C7686;">Date: ${esc(formatDMY(tx.date))}</div>
+      </div>
+    </div>
+    <p style="font-size:15px;"><b>Customer:</b> ${esc(cust?.name||'—')}${tx.note?` | <b>Note:</b> ${esc(tx.note)}`:''}</p>
+    <table border="1" cellpadding="9" cellspacing="0" width="100%" style="border-collapse:collapse;border-color:#DCE7EC;margin-top:12px;">
+      <tr style="background:#EEF5F9;text-align:left;"><th>Item</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+      ${(tx.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(normalizeSize(i.size||'Mix'))}</td><td>${Number(i.qty||0)}</td><td>₹${Number(i.rate||0).toFixed(2)}</td><td>₹${((i.qty||0)*(i.rate||0)).toFixed(2)}</td></tr>`).join('')}
+    </table>
+    <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:17px;">
+      <div><b>Total Qty:</b> ${totalQty}</div>
+      <div><b>Total Amount:</b> ₹${Number(tx.amount||0).toLocaleString('en-IN',{maximumFractionDigits:2})}</div>
+    </div>
+    <div style="margin-top:24px;"><button onclick="window.print()" style="padding:10px 18px;font-size:14px;">Print / Save PDF</button></div>
+  </body></html>`);
+  w.document.close();
 }
 
 /* ---------------- Supabase Sync ---------------- */
@@ -592,6 +513,7 @@ async function pullFromSupabase(force=false){
     if(localOrder.length){
       products.sort((a,b)=>{ const ia=localOrder.indexOf(a.id), ib=localOrder.indexOf(b.id); return (ia===-1?9999:ia)-(ib===-1?9999:ib); });
     }
+    const prevPurchases = DB.purchases || [];
     const prevExpenses = DB.expenses || [];
     const prevTransport = DB.transportRates || [];
     const prevDocs = DB.encryptedDocs || [];
@@ -600,6 +522,7 @@ async function pullFromSupabase(force=false){
       customers, products, customerPrices:cpMap, openingBalances:obMap,
       transactions:(t.data||[]).map(x=>({id:x.id,billNo:x.bill_no||'',customerId:x.customer_id||null,type:x.type||'in',category:x.category||'sale',amount:Number(x.amount||0),date:x.date,note:x.note||'',items:Array.isArray(x.items)?x.items:[],docIds:x.doc_ids||[],addedBy:x.added_by||null,deviceName:x.device_name||''})),
       payments:(py.data||[]).map(x=>({id:x.id,customerId:x.customer_id||null,amount:Number(x.amount||0),date:x.date,receivedType:x.received_type||'GPay',note:x.note||'',isDiscount:!!x.is_discount,docIds:x.doc_ids||[],addedBy:x.added_by||null,createdAt:x.created_at})),
+      purchases: prevPurchases,
       expenses: prevExpenses,
       transportRates: prevTransport,
       encryptedDocs: prevDocs,
@@ -608,7 +531,7 @@ async function pullFromSupabase(force=false){
     saveLocal();
     setSync('live','Synced (Live)');
     if(!currentMember) renderLogin();
-    else if(currentView!=='saleinvoice' && currentView!=='expenses' && !document.getElementById('modalBackdrop')) renderView(currentView);
+    else if(currentView!=='saleinvoice' && currentView!=='purchase' && currentView!=='expenses' && !document.getElementById('modalBackdrop')) renderView(currentView);
   }catch(e){
     setSync('warn','Sync paused');
   }finally{ pullBusy=false; }
@@ -677,18 +600,18 @@ function switchView(v){
   currentView = v;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   const titles = {
-    dashboard:'Dashboard & Reports', saleinvoice:'Sale Estimation', paymentreceived:'Payment Estimation',
-    expenses:'Warehouse Expenses', customers:'Customers', products:'Products',
-    members:'Members', devices:'Device History', settings:'Settings & Sync'
+    dashboard:'Dashboard & Reports', saleinvoice:'Sale Estimation', purchase:'Purchase Estimation',
+    paymentreceived:'Payment Estimation', expenses:'Warehouse Expenses', customers:'Customers',
+    products:'Products', members:'Members', devices:'Device History', settings:'Settings & Sync'
   };
   document.getElementById('viewTitle').textContent = titles[v] || v;
   renderView(v);
 }
 function renderView(v){
   const map = {
-    dashboard:renderDashboard, saleinvoice:renderSales, paymentreceived:renderPayments,
-    expenses:renderExpenses, customers:renderCustomers, products:renderProducts,
-    members:renderMembers, devices:renderDevices, settings:renderSettings
+    dashboard:renderDashboard, saleinvoice:renderSales, purchase:renderPurchases,
+    paymentreceived:renderPayments, expenses:renderExpenses, customers:renderCustomers,
+    products:renderProducts, members:renderMembers, devices:renderDevices, settings:renderSettings
   };
   (map[v] || renderDashboard)();
 }
@@ -708,8 +631,7 @@ function renderDashboard(){
   const totalExp = (DB.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
   const netOut = totalSales - totalPay;
 
-  const prodQty = {};
-  const sizeQty = {};
+  const prodQty = {}; const sizeQty = {};
   salesArr.forEach(t=>{
     (t.items||[]).forEach(it=>{
       const pName = (it.name || 'Other').trim();
@@ -738,20 +660,16 @@ function renderDashboard(){
       <div class="card"><div class="stat-label">Net Outstanding / To Collect</div><div class="stat-value red">${fmt(netOut)} / ${fmt(toCollect)}</div></div>
       <div class="card"><div class="stat-label">Total Warehouse Expenses</div><div class="stat-value red">${fmt(totalExp)}</div></div>
     </div>
-
     <div class="grid grid-4">
       ${whTotals.map(w=>`<div class="card" style="cursor:pointer;" onclick="switchView('expenses')"><div class="stat-label">${esc(w.label)}</div><div class="stat-value">${fmt(w.amt)}</div></div>`).join('')}
     </div>
-
     <div class="grid grid-2">
       <div class="card"><strong>Product-wise Qty Sold (Bar Chart)</strong><div class="chart-box"><canvas id="prodBarChart"></canvas></div></div>
       <div class="card"><strong>Size-wise Qty Sold (Pie Chart)</strong><div class="chart-box"><canvas id="sizePieChart"></canvas></div></div>
     </div>
-
     <div class="card"><strong>Warehouse Expense Breakdown</strong><div class="chart-box" style="height:220px;"><canvas id="expBarChart"></canvas></div></div>
-
     <div class="card">
-      <strong>Recent Activity (Click any row to open its tab &amp; record)</strong>
+      <strong>Recent Activity</strong>
       <table style="margin-top:10px;">
         <tr><th>Date</th><th>Type / Bill</th><th>Customer / Warehouse</th><th>Amount</th><th>Go</th></tr>
         ${feed.map(f=>`
@@ -769,54 +687,39 @@ function renderDashboard(){
     if(chartBarInst) chartBarInst.destroy();
     if(chartPieInst) chartPieInst.destroy();
     if(chartExpInst) chartExpInst.destroy();
-
     const pLabels = Object.keys(prodQty).slice(0,10);
     chartBarInst = new Chart(document.getElementById('prodBarChart'), {
-      type:'bar',
-      data:{ labels:pLabels.length?pLabels:['No Data'], datasets:[{ label:'Qty', data:pLabels.length?pLabels.map(k=>prodQty[k]):[0], backgroundColor:'#3CA8D1' }] },
+      type:'bar', data:{ labels:pLabels.length?pLabels:['No Data'], datasets:[{ label:'Qty', data:pLabels.length?pLabels.map(k=>prodQty[k]):[0], backgroundColor:'#3CA8D1' }] },
       options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
     });
-
     const sLabels = Object.keys(sizeQty);
     chartPieInst = new Chart(document.getElementById('sizePieChart'), {
-      type:'pie',
-      data:{ labels:sLabels.length?sLabels:['Mix'], datasets:[{ data:sLabels.length?sLabels.map(k=>sizeQty[k]):[1], backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#6C63FF','#17A2B8','#9FC4D6'] }] },
+      type:'pie', data:{ labels:sLabels.length?sLabels:['Mix'], datasets:[{ data:sLabels.length?sLabels.map(k=>sizeQty[k]):[1], backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#6C63FF','#17A2B8','#9FC4D6'] }] },
       options:{ responsive:true, maintainAspectRatio:false }
     });
-
     chartExpInst = new Chart(document.getElementById('expBarChart'), {
-      type:'bar',
-      data:{ labels:whTotals.map(w=>w.label), datasets:[{ label:'Expenses (₹)', data:whTotals.map(w=>w.amt), backgroundColor:'#D64545' }] },
+      type:'bar', data:{ labels:whTotals.map(w=>w.label), datasets:[{ label:'Expenses (₹)', data:whTotals.map(w=>w.amt), backgroundColor:'#D64545' }] },
       options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
     });
   }
 }
-
 function openActivityTarget(kind, id){
-  if(kind === 'sale'){
-    highlightTxId = id;
-    switchView('saleinvoice');
-  } else if(kind === 'payment'){
-    highlightPayId = id;
-    switchView('paymentreceived');
-  } else if(kind === 'expense'){
+  if(kind === 'sale'){ highlightTxId = id; switchView('saleinvoice'); }
+  else if(kind === 'payment'){ highlightPayId = id; switchView('paymentreceived'); }
+  else if(kind === 'expense'){
     const exp = (DB.expenses||[]).find(e=>e.id===id);
     if(exp){ activeWarehouse = exp.warehouseId || WAREHOUSES[0].id; activeExpenseCat = exp.category || EXPENSE_CATEGORIES[0]; }
     switchView('expenses');
   }
 }
-
 function requirePin(expectedPin, label){
   const entered = prompt(`Enter 4-digit PIN to edit ${label}:`);
   if(entered === null) return false;
-  if(String(entered).trim() !== expectedPin){
-    alert('Wrong PIN! Edit blocked.');
-    return false;
-  }
+  if(String(entered).trim() !== expectedPin){ alert('Wrong PIN! Edit blocked.'); return false; }
   return true;
 }
 
-/* ---------------- Sales + View + Size Dropdown + Auto JPEG + Last Rate Memory ---------------- */
+/* ---------------- Sales (FIXED: Typing in QTY & RATE does not lose focus) ---------------- */
 function getRateFor(custId, item, fallback){
   const mem = getRememberedRateInfo(custId, item);
   if(mem && Number(mem.rate)>0) return Number(mem.rate);
@@ -826,6 +729,24 @@ function getRateFor(custId, item, fallback){
   return Number(fallback||0);
 }
 
+function updateSaleRowMath(idx, field, rawVal){
+  const item = invoiceItems[idx];
+  if(!item) return;
+  const num = rawVal === '' ? 0 : Number(rawVal);
+  item[field] = Number.isFinite(num) ? num : 0;
+
+  const amtCell = document.getElementById(`saleRowAmt-${idx}`);
+  if(amtCell) amtCell.textContent = fmt((item.qty||0)*(item.rate||0));
+
+  const totalQty = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0),0);
+  const totalAmt = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
+
+  const qEl = document.getElementById('saleTotalQty');
+  const aEl = document.getElementById('saleTotalAmt');
+  if(qEl) qEl.textContent = totalQty;
+  if(aEl) aEl.textContent = fmt(totalAmt);
+}
+
 function renderSales(){
   const sales = DB.transactions.filter(t=>t.category==='sale').slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const totalQty = invoiceItems.reduce((s,i)=>s+(Number(i.qty)||0),0);
@@ -833,7 +754,10 @@ function renderSales(){
   document.getElementById('contentArea').innerHTML = `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-        <h3 style="margin:0;">New Sale Invoice</h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${LOGO_SRC}" alt="GloveMeds" style="height:40px;object-fit:contain;" onerror="this.style.display='none'">
+          <h3 style="margin:0;">New Sale Estimation</h3>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <label class="btn outline small" style="margin:0;">📎 Read Bill Image / PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="handleSaleDocAttach(this.files[0]);this.value='';"></label>
           <button class="btn outline small" onclick="openReadTextModal()">📄 View Read Text</button>
@@ -866,12 +790,12 @@ function renderSales(){
                 ${SIZE_OPTIONS.map(sz=>`<option value="${esc(sz)}" ${normalizeSize(r.size||'Mix')===sz?'selected':''}>${esc(sz)}</option>`).join('')}
               </select>
             </td>
-            <td><input type="number" min="1" value="${r.qty}" style="width:78px;" oninput="invoiceItems[${idx}].qty=Number(this.value)||0;renderSales();"></td>
+            <td><input type="text" inputmode="decimal" value="${r.qty}" style="width:78px;" oninput="updateSaleRowMath(${idx},'qty',this.value);"></td>
             <td>
-              <input type="number" min="0" value="${r.rate}" style="width:98px;" oninput="invoiceItems[${idx}].rate=Number(this.value)||0;renderSales();">
+              <input type="text" inputmode="decimal" value="${r.rate}" style="width:98px;" oninput="updateSaleRowMath(${idx},'rate',this.value);">
               ${mem ? `<div class="rate-hint">Last: ₹${mem.rate}${mem.date ? ' ('+formatDMY(mem.date)+')' : ''}</div>` : ''}
             </td>
-            <td class="amt in">${fmt((r.qty||0)*(r.rate||0))}</td>
+            <td class="amt in" id="saleRowAmt-${idx}">${fmt((r.qty||0)*(r.rate||0))}</td>
             <td><button class="btn danger small" onclick="invoiceItems.splice(${idx},1);renderSales();">✕</button></td>
           </tr>`;
         }).join('')}
@@ -880,15 +804,15 @@ function renderSales(){
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
         <button class="btn outline small" onclick="invoiceItems.push({id:uid(),productId:'',name:'',size:'Mix',qty:1,rate:0});renderSales();">+ Add Item</button>
         <div style="display:flex;gap:24px;">
-          <div><strong>Total Qty:</strong> ${totalQty}</div>
-          <div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;">${fmt(totalAmt)}</span></div>
+          <div><strong>Total Qty:</strong> <span id="saleTotalQty">${totalQty}</span></div>
+          <div><strong>Total Amount:</strong> <span class="amt in" style="font-size:18px;" id="saleTotalAmt">${fmt(totalAmt)}</span></div>
         </div>
       </div>
       <label class="fl">Note / Remarks</label>
       <input value="${esc(invoiceNote)}" placeholder="Optional" oninput="invoiceNote=this.value">
       <div style="display:flex;gap:10px;margin-top:14px;">
-        <button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice (Auto JPEG)</button>
-        <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save, Download JPEG &amp; Print</button>
+        <button class="btn success" style="flex:1;" onclick="saveInvoice(false)">Save Invoice</button>
+        <button class="btn" style="flex:1;background:#25D366;" onclick="saveInvoice(true)">Save &amp; Print / PDF</button>
       </div>
     </div>
 
@@ -917,103 +841,9 @@ function renderSales(){
 function changeItemSize(idx, sz){
   invoiceItems[idx].size = normalizeSize(sz);
   const mem = getRememberedRateInfo(invoiceCustomerId, invoiceItems[idx]);
-  if(mem && Number(mem.rate)>0){
-    invoiceItems[idx].rate = Number(mem.rate);
-  }
+  if(mem && Number(mem.rate)>0){ invoiceItems[idx].rate = Number(mem.rate); }
   renderSales();
 }
-
-async function handleSaleDocAttach(file){
-  if(!file) return;
-  const st = document.getElementById('aiBillStatus');
-  if(st) st.textContent = '⏳ Encrypting & reading file…';
-  try{
-    const res = await readImageTextSmart(file);
-    lastReadText = res.text;
-    const docId = await encryptFileToVault(file, 'sale', res.text);
-    invoiceDraftDocs.push(docId);
-    const lines = res.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-    if(lines.length){
-      invoiceItems = lines.slice(0,15).map(line=>{
-        const m = DB.products.find(p=>line.toLowerCase().includes(p.name.toLowerCase()));
-        const qtyMatch = line.match(/\b(\d+)\s*(?:box|pc|pcs|qty|x)?\b/i);
-        const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
-        const sizeMatch = line.match(/\b(free\s*size|mix|xs|xl|s|m|l)\b/i);
-        const item = { id:uid(), productId:m?m.id:'', name:m?m.name:line.slice(0,60), size:sizeMatch?normalizeSize(sizeMatch[1]):'Mix', qty:qty||1, rate:0 };
-        item.rate = m ? getRateFor(invoiceCustomerId, item, m.salePrice) : 0;
-        return item;
-      });
-    }
-    renderSales();
-    const s2 = document.getElementById('aiBillStatus');
-    if(s2) s2.textContent = `✓ Encrypted & read via ${res.engine}. Verify rows or click View Read Text.`;
-  }catch(e){
-    if(st) st.textContent = '⚠️ Read error: ' + e.message;
-  }
-}
-
-function openReadTextModal(){
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Text Read From Image / PDF</h3>
-    <textarea id="rtArea" rows="10">${esc(lastReadText)}</textarea>
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button>
-      <button class="btn success" onclick="applyReadTextToRows()">Re-insert Into Rows</button>
-    </div>
-  </div>`;
-  document.body.appendChild(bd);
-}
-function applyReadTextToRows(){
-  lastReadText = document.getElementById('rtArea').value;
-  const lines = lastReadText.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-  if(lines.length){
-    invoiceItems = lines.map(line=>{
-      const m = DB.products.find(p=>line.toLowerCase().includes(p.name.toLowerCase()));
-      const sizeMatch = line.match(/\b(free\s*size|mix|xs|xl|s|m|l)\b/i);
-      const item = { id:uid(), productId:m?m.id:'', name:m?m.name:line, size:sizeMatch?normalizeSize(sizeMatch[1]):'Mix', qty:1, rate:0 };
-      item.rate = m ? getRateFor(invoiceCustomerId, item, m.salePrice) : 0;
-      return item;
-    });
-  }
-  document.getElementById('modalBackdrop')?.remove();
-  renderSales();
-}
-
-function editSaleWithPin(id){
-  if(!requirePin(PIN_SALE_EDIT, 'Sales Invoice')) return;
-  const tx = DB.transactions.find(t=>t.id===id);
-  if(!tx) return;
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Edit Sale Invoice (${esc(tx.billNo||'')})</h3>
-    <label class="fl">Customer</label>
-    <select id="esCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===tx.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-    <label class="fl">Date (${formatDMY(tx.date)})</label><input id="esDate" type="date" value="${esc((tx.date||'').slice(0,10))}">
-    <label class="fl">Total Amount (₹)</label><input id="esAmt" type="number" step="0.01" value="${tx.amount}">
-    <label class="fl">Note</label><input id="esNote" value="${esc(tx.note||'')}">
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="saveEditedSale('${id}')">Save Changes</button>
-    </div>
-  </div>`;
-  document.body.appendChild(bd);
-}
-function saveEditedSale(id){
-  const tx = DB.transactions.find(t=>t.id===id);
-  if(!tx) return;
-  tx.customerId = document.getElementById('esCust').value || null;
-  tx.date = document.getElementById('esDate').value || tx.date;
-  tx.amount = Number(document.getElementById('esAmt').value)||0;
-  tx.note = document.getElementById('esNote').value.trim();
-  logAct('Sale Edited (PIN)', `${tx.billNo} | ₹${tx.amount}`);
-  document.getElementById('modalBackdrop')?.remove();
-  schedulePush();
-  renderSales();
-}
-
 function pickProd(idx, val){
   invoiceItems[idx].name = val;
   const p = DB.products.find(x=>x.name.toLowerCase()===val.toLowerCase());
@@ -1026,13 +856,8 @@ function pickProd(idx, val){
 function refreshRates(){
   invoiceItems.forEach(r=>{
     const p = DB.products.find(x=>x.id===r.productId || x.name.toLowerCase()===(r.name||'').toLowerCase());
-    if(p){
-      r.productId = p.id;
-      r.rate = getRateFor(invoiceCustomerId, r, p.salePrice);
-    } else {
-      const mem = getRememberedRateInfo(invoiceCustomerId, r);
-      if(mem && Number(mem.rate)>0) r.rate = Number(mem.rate);
-    }
+    if(p){ r.productId = p.id; r.rate = getRateFor(invoiceCustomerId, r, p.salePrice); }
+    else { const mem = getRememberedRateInfo(invoiceCustomerId, r); if(mem && Number(mem.rate)>0) r.rate = Number(mem.rate); }
   });
   renderSales();
 }
@@ -1051,20 +876,205 @@ function saveInvoice(openPrint){
   };
   DB.transactions.unshift(tx);
   logAct('Sale Invoice Created', `${billNo} | ₹${amount}`);
-  generateInvoiceJpeg(tx, true);
   invoiceItems = [{ id:uid(), productId:'', name:'', size:'Mix', qty:1, rate:0 }];
   invoiceNote = ''; invoiceDraftDocs = [];
   schedulePush();
   renderSales();
-  if(openPrint){
-    const cust = DB.customers.find(c=>c.id===tx.customerId);
-    const w = window.open('','_blank','width=720,height=800');
-    w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>Proforma Invoice — ${esc(tx.billNo)}</h2><p><b>To:</b> ${esc(cust?.name||'')} | <b>Date:</b> ${esc(formatDMY(tx.date))}</p><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tx.items.map(i=>`<tr><td>${esc(i.name)} (${esc(normalizeSize(i.size))})</td><td>${i.qty}</td><td>₹${i.rate}</td><td>₹${(i.qty*i.rate).toFixed(2)}</td></tr>`).join('')}</table><h3>Total: ₹${tx.amount.toFixed(2)}</h3><button onclick="window.print()">Print</button></body></html>`);
-    w.document.close();
-  }
+  if(openPrint) printSingleInvoice(tx.id);
+  else viewSaleInvoice(tx.id);
 }
 
-/* ---------------- Payments + PIN 1234 Edit + OCR + Encrypted Attachment ---------------- */
+async function handleSaleDocAttach(file){
+  if(!file) return;
+  const st = document.getElementById('aiBillStatus');
+  if(st) st.textContent = '⏳ Encrypting & reading file…';
+  try{
+    const res = await readImageTextSmart(file);
+    lastReadText = res.text;
+    const docId = await encryptFileToVault(file, 'sale', res.text);
+    invoiceDraftDocs.push(docId);
+    renderSales();
+  }catch(e){ if(st) st.textContent = '⚠️ Read error: ' + e.message; }
+}
+function openReadTextModal(){
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">Text Read From Image / PDF</h3><textarea id="rtArea" rows="10">${esc(lastReadText)}</textarea><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Close</button></div></div>`;
+  document.body.appendChild(bd);
+}
+function editSaleWithPin(id){
+  if(!requirePin(PIN_SALE_EDIT, 'Sales Invoice')) return;
+  const tx = DB.transactions.find(t=>t.id===id); if(!tx) return;
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">Edit Sale Invoice (${esc(tx.billNo||'')})</h3>
+    <label class="fl">Customer</label><select id="esCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===tx.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="fl">Date (${formatDMY(tx.date)})</label><input id="esDate" type="date" value="${esc((tx.date||'').slice(0,10))}">
+    <label class="fl">Total Amount (₹)</label><input id="esAmt" type="number" step="0.01" value="${tx.amount}">
+    <label class="fl">Note</label><input id="esNote" value="${esc(tx.note||'')}">
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveEditedSale('${id}')">Save Changes</button></div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+function saveEditedSale(id){
+  const tx = DB.transactions.find(t=>t.id===id); if(!tx) return;
+  tx.customerId = document.getElementById('esCust').value || null;
+  tx.date = document.getElementById('esDate').value || tx.date;
+  tx.amount = Number(document.getElementById('esAmt').value)||0;
+  tx.note = document.getElementById('esNote').value.trim();
+  logAct('Sale Edited (PIN)', `${tx.billNo} | ₹${tx.amount}`);
+  document.getElementById('modalBackdrop')?.remove();
+  schedulePush(); renderSales();
+}
+
+/* ---------------- NEW TAB: Purchase Estimation ---------------- */
+function updatePurRowMath(idx, field, rawVal){
+  const item = purItems[idx]; if(!item) return;
+  const num = rawVal === '' ? 0 : Number(rawVal);
+  item[field] = Number.isFinite(num) ? num : 0;
+  const amtCell = document.getElementById(`purRowAmt-${idx}`);
+  if(amtCell) amtCell.textContent = fmt((item.qty||0)*(item.rate||0));
+  const totalAmt = purItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
+  const tEl = document.getElementById('purTotalAmt');
+  if(tEl) tEl.textContent = fmt(totalAmt);
+  const paid = Number(purPaymentMade)||0;
+  const bEl = document.getElementById('purBalanceAmt');
+  if(bEl) bEl.textContent = fmt(Math.max(0, totalAmt - paid));
+}
+
+function handlePurchaseProofUpload(file){
+  if(!file) return;
+  purProofName = file.name;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    purProofData = e.target.result;
+    renderPurchases();
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewImageModal(src, title){
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal" style="width:620px;text-align:center;">
+    <h3 style="margin-top:0;">${esc(title||'Payment Proof')}</h3>
+    <img src="${src}" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--border);">
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop')?.remove()">Close</button></div>
+  </div>`;
+  document.body.appendChild(bd);
+}
+
+function renderPurchases(){
+  DB.purchases = DB.purchases || [];
+  const totalAmt = purItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
+  const paidAmt = Number(purPaymentMade)||0;
+  const balAmt = Math.max(0, totalAmt - paidAmt);
+
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card">
+      <h3 style="margin:0 0 12px;">New Purchase Estimation</h3>
+      <div class="row">
+        <div>
+          <label class="fl">Supplier Name *</label>
+          <input id="purSup" value="${esc(purSupplier)}" placeholder="Enter Supplier Name" oninput="purSupplier=this.value">
+        </div>
+        <div>
+          <label class="fl">Date (${formatDMY(purDate)})</label>
+          <input type="date" value="${purDate}" onchange="purDate=this.value;renderPurchases();">
+        </div>
+      </div>
+
+      <table style="margin-top:12px;">
+        <tr><th>Product Name</th><th>Qty</th><th>Rate (₹)</th><th>Amount</th><th></th></tr>
+        ${purItems.map((r,idx)=>`
+          <tr>
+            <td><input value="${esc(r.productName)}" list="prodDL" placeholder="Product name" oninput="purItems[${idx}].productName=this.value"></td>
+            <td><input type="text" inputmode="decimal" value="${r.qty}" style="width:90px;" oninput="updatePurRowMath(${idx},'qty',this.value);"></td>
+            <td><input type="text" inputmode="decimal" value="${r.rate}" style="width:110px;" oninput="updatePurRowMath(${idx},'rate',this.value);"></td>
+            <td class="amt out" id="purRowAmt-${idx}">${fmt((r.qty||0)*(r.rate||0))}</td>
+            <td><button class="btn danger small" onclick="purItems.splice(${idx},1);renderPurchases();">✕</button></td>
+          </tr>`).join('')}
+      </table>
+      <datalist id="prodDL">${DB.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
+        <button class="btn outline small" onclick="purItems.push({id:uid(),productName:'',qty:1,rate:0});renderPurchases();">+ Add Product</button>
+        <div><strong>Total Purchase Amount:</strong> <span class="amt out" style="font-size:18px;" id="purTotalAmt">${fmt(totalAmt)}</span></div>
+      </div>
+
+      <div style="margin-top:16px;padding:14px;background:#F4F8FA;border-radius:8px;border:1px solid var(--border);">
+        <strong style="font-size:14px;">Payment Made to Supplier Against This Purchase</strong>
+        <div class="row" style="margin-top:6px;">
+          <div>
+            <label class="fl">Payment Made (₹)</label>
+            <input type="text" inputmode="decimal" value="${esc(purPaymentMade)}" placeholder="0" oninput="purPaymentMade=this.value;document.getElementById('purBalanceAmt').textContent=fmt(Math.max(0,(purItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0))-(Number(this.value)||0)));">
+          </div>
+          <div>
+            <label class="fl">Payment Mode</label>
+            <select onchange="purPaymentMode=this.value">
+              <option ${purPaymentMode==='GPay'?'selected':''}>GPay</option>
+              <option ${purPaymentMode==='Bank'?'selected':''}>Bank</option>
+              <option ${purPaymentMode==='Cash'?'selected':''}>Cash</option>
+              <option ${purPaymentMode==='Other'?'selected':''}>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Balance Due</label>
+            <div class="stat-value red" style="font-size:18px;padding-top:6px;" id="purBalanceAmt">${fmt(balAmt)}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
+          <label class="btn outline small" style="margin:0;">📎 Attach Payment Image<input type="file" accept="image/*" class="hidden" onchange="handlePurchaseProofUpload(this.files[0]);this.value='';"></label>
+          ${purProofData ? `<img src="${purProofData}" class="thumb-preview" onclick="previewImageModal('${purProofData}','${esc(purProofName)}')"><span class="muted-small">${esc(purProofName)}</span><button class="btn danger small" onclick="purProofData='';purProofName='';renderPurchases();">✕</button>` : '<span class="muted-small">No payment image attached</span>'}
+        </div>
+      </div>
+
+      <label class="fl">Note / Remarks</label>
+      <input value="${esc(purNote)}" placeholder="Optional" oninput="purNote=this.value">
+
+      <button class="btn success" style="width:100%;margin-top:14px;" onclick="savePurchaseEstimation()">Save Purchase Estimation</button>
+    </div>
+
+    <div class="card">
+      <strong>Saved Purchase Estimations (${DB.purchases.length})</strong>
+      <table style="margin-top:10px;">
+        <tr><th>Date</th><th>Supplier</th><th>Products</th><th>Total</th><th>Paid</th><th>Balance</th><th>Proof</th><th>Delete</th></tr>
+        ${DB.purchases.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>`
+          <tr>
+            <td>${esc(formatDMY(p.date))}</td>
+            <td><strong>${esc(p.supplierName)}</strong></td>
+            <td>${(p.items||[]).map(i=>esc(i.productName)+' ×'+i.qty+' @₹'+i.rate).join(', ')}</td>
+            <td class="amt out">${fmt(p.totalAmount)}</td>
+            <td class="amt in">${fmt(p.paymentMade)} (${esc(p.paymentMode||'GPay')})</td>
+            <td class="amt out">${fmt(Math.max(0,(p.totalAmount||0)-(p.paymentMade||0)))}</td>
+            <td>${p.paymentProofData ? `<img src="${p.paymentProofData}" class="thumb-preview" onclick="previewImageModal('${p.paymentProofData}','${esc(p.supplierName)} - Payment Proof')">` : '—'}</td>
+            <td><button class="btn danger small" onclick="deletePurchase('${p.id}')">✕</button></td>
+          </tr>`).join('')}
+      </table>
+    </div>`;
+}
+
+function savePurchaseEstimation(){
+  if(!purSupplier.trim()) return alert('Enter Supplier Name');
+  const valid = purItems.filter(r=>(r.productName||'').trim() && r.qty>0);
+  if(!valid.length) return alert('Add at least one product with Qty > 0');
+  const totalAmount = valid.reduce((s,r)=>s+(Number(r.qty)||0)*(Number(r.rate)||0),0);
+  const paymentMade = Number(purPaymentMade)||0;
+  const rec = {
+    id:uid(), supplierName:purSupplier.trim(), date:purDate, items:valid.map(r=>({productName:r.productName,qty:Number(r.qty)||0,rate:Number(r.rate)||0})),
+    totalAmount, paymentMade, paymentMode:purPaymentMode, paymentProofName:purProofName, paymentProofData:purProofData, note:purNote.trim(), createdAt:new Date().toISOString()
+  };
+  DB.purchases.unshift(rec);
+  logAct('Purchase Estimation Added', `${rec.supplierName} | ₹${totalAmount} (Paid ₹${paymentMade})`);
+  purSupplier = ''; purItems = [{ id:uid(), productName:'', qty:1, rate:0 }]; purPaymentMade = ''; purNote = ''; purProofName = ''; purProofData = '';
+  saveLocal();
+  renderPurchases();
+}
+
+function deletePurchase(id){
+  if(!confirm('Delete this purchase estimation?')) return;
+  DB.purchases = (DB.purchases||[]).filter(p=>p.id!==id);
+  saveLocal(); renderPurchases();
+}
+
+/* ---------------- Payments ---------------- */
 function renderPayments(){
   const pays = DB.payments.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const total = pays.filter(p=>!p.isDiscount).reduce((s,p)=>s+p.amount,0);
@@ -1103,34 +1113,24 @@ async function handlePaymentDocAttach(file){
     const dateMatch = (res.text||'').match(/\b(20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/);
     const matchedCust = DB.customers.find(c=>(res.text||'').toLowerCase().includes(c.name.toLowerCase()));
     openPaymentModal({
-      customerId: matchedCust?.id || '',
-      amount: amtMatch ? Number(amtMatch[1]) : '',
+      customerId: matchedCust?.id || '', amount: amtMatch ? Number(amtMatch[1]) : '',
       date: dateMatch ? dateMatch[1].replace(/\//g,'-') : new Date().toISOString().slice(0,10),
       receivedType: /cash/i.test(res.text)?'Cash':/neft|rtgs|imps/i.test(res.text)?'Bank':'GPay',
-      note: file.name,
-      docIds: [docId]
+      note: file.name, docIds: [docId]
     });
-  }catch(e){
-    openPaymentModal({ note:file.name });
-  }
+  }catch(e){ openPaymentModal({ note:file.name }); }
 }
 
 function openPaymentModal(pre){
   const dVal = pre.date || new Date().toISOString().slice(0,10);
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Verify &amp; Save Payment</h3>
-    <label class="fl">Customer *</label>
-    <select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">Verify &amp; Save Payment</h3>
+    <label class="fl">Customer *</label><select id="pmCust"><option value="">-- Select Customer --</option>${DB.customers.map(c=>`<option value="${c.id}" ${c.id===pre.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <label class="fl">Amount (₹) *</label><input id="pmAmt" type="number" step="0.01" value="${pre.amount||''}">
     <label class="fl">Date (${formatDMY(dVal)}) *</label><input id="pmDate" type="date" value="${esc(dVal)}">
     <label class="fl">Mode</label><select id="pmType"><option ${pre.receivedType==='GPay'?'selected':''}>GPay</option><option ${pre.receivedType==='Cash'?'selected':''}>Cash</option><option ${pre.receivedType==='Bank'?'selected':''}>Bank</option><option ${pre.receivedType==='Other'?'selected':''}>Other</option></select>
     <label class="fl">Note</label><input id="pmNote" value="${esc(pre.note||'')}">
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm &amp; Save</button>
-    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="savePayment(${JSON.stringify(pre.docIds||[])})">Confirm &amp; Save</button></div>
   </div>`;
   document.body.appendChild(bd);
 }
@@ -1144,34 +1144,24 @@ function savePayment(docIds=[]){
   DB.payments.unshift({ id:uid(), customerId, amount, date, receivedType, note, isDiscount:false, docIds, addedBy:currentMember?.id||null, createdAt:new Date().toISOString() });
   logAct('Payment Received', `₹${amount} (${receivedType})`);
   document.getElementById('modalBackdrop')?.remove();
-  schedulePush();
-  renderPayments();
+  schedulePush(); renderPayments();
 }
-
 function editPaymentWithPin(id){
   if(!requirePin(PIN_PAYMENT_EDIT, 'Payment Record')) return;
-  const p = DB.payments.find(x=>x.id===id);
-  if(!p) return;
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">Edit Payment Record</h3>
-    <label class="fl">Customer</label>
-    <select id="epCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===p.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  const p = DB.payments.find(x=>x.id===id); if(!p) return;
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">Edit Payment Record</h3>
+    <label class="fl">Customer</label><select id="epCust">${DB.customers.map(c=>`<option value="${c.id}" ${c.id===p.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <label class="fl">Amount (₹)</label><input id="epAmt" type="number" step="0.01" value="${p.amount}">
     <label class="fl">Date (${formatDMY(p.date)})</label><input id="epDate" type="date" value="${esc((p.date||'').slice(0,10))}">
     <label class="fl">Mode</label><input id="epType" value="${esc(p.receivedType||'GPay')}">
     <label class="fl">Note</label><input id="epNote" value="${esc(p.note||'')}">
-    <div class="modal-actions">
-      <button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button>
-      <button class="btn success" onclick="saveEditedPayment('${id}')">Save Changes</button>
-    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveEditedPayment('${id}')">Save Changes</button></div>
   </div>`;
   document.body.appendChild(bd);
 }
 function saveEditedPayment(id){
-  const p = DB.payments.find(x=>x.id===id);
-  if(!p) return;
+  const p = DB.payments.find(x=>x.id===id); if(!p) return;
   p.customerId = document.getElementById('epCust').value || null;
   p.amount = Number(document.getElementById('epAmt').value)||0;
   p.date = document.getElementById('epDate').value || p.date;
@@ -1179,14 +1169,12 @@ function saveEditedPayment(id){
   p.note = document.getElementById('epNote').value.trim();
   logAct('Payment Edited (PIN)', `₹${p.amount}`);
   document.getElementById('modalBackdrop')?.remove();
-  schedulePush();
-  renderPayments();
+  schedulePush(); renderPayments();
 }
 
-/* ---------------- Warehouse Expenses ERP Tab ---------------- */
+/* ---------------- Warehouse Expenses ---------------- */
 function renderExpenses(){
-  DB.expenses = DB.expenses || [];
-  DB.transportRates = DB.transportRates || [];
+  DB.expenses = DB.expenses || []; DB.transportRates = DB.transportRates || [];
   const whRows = DB.expenses.filter(e=>e.warehouseId===activeWarehouse);
   const whTotal = whRows.reduce((s,e)=>s+Number(e.amount||0),0);
   const catRows = whRows.filter(e=>e.category===activeExpenseCat);
@@ -1194,27 +1182,11 @@ function renderExpenses(){
 
   let extraFieldsHtml = '';
   if(activeExpenseCat === 'Staff/Labour Salary'){
-    extraFieldsHtml = `
-      <div class="row">
-        <div><label class="fl">Staff / Labour Name</label><input id="exStaff" placeholder="Name"></div>
-        <div><label class="fl">Monthly Salary Amt (₹)</label><input id="exSal" type="number" step="0.01"></div>
-        <div><label class="fl">Days Worked</label><input id="exDays" type="number"></div>
-        <div><label class="fl">Absent Days</label><input id="exAbs" type="number"></div>
-      </div>`;
+    extraFieldsHtml = `<div class="row"><div><label class="fl">Staff / Labour Name</label><input id="exStaff" placeholder="Name"></div><div><label class="fl">Monthly Salary Amt (₹)</label><input id="exSal" type="number" step="0.01"></div><div><label class="fl">Days Worked</label><input id="exDays" type="number"></div><div><label class="fl">Absent Days</label><input id="exAbs" type="number"></div></div>`;
   } else if(activeExpenseCat === 'Porter / Tempo Charges'){
-    extraFieldsHtml = `
-      <div class="row">
-        <div><label class="fl">Invoice No.</label><input id="exInvNo" placeholder="INV-..."></div>
-        <div><label class="fl">Customer Name</label><input id="exCustName" placeholder="Customer"></div>
-      </div>`;
+    extraFieldsHtml = `<div class="row"><div><label class="fl">Invoice No.</label><input id="exInvNo" placeholder="INV-..."></div><div><label class="fl">Customer Name</label><input id="exCustName" placeholder="Customer"></div></div>`;
   } else if(activeExpenseCat === 'Transport Unloading Charge'){
-    extraFieldsHtml = `
-      <div class="row">
-        <div><label class="fl">Transport Name</label><input id="exTrans" list="transDL" placeholder="Transport name"></div>
-        <div><label class="fl">Qty (Boxes)</label><input id="exQty" type="number" oninput="calcTransportRate()"></div>
-        <div><label class="fl">Rate per Box (₹)</label><input id="exRateBox" type="number" step="0.01" oninput="calcTransportRate()"></div>
-      </div>
-      <datalist id="transDL">${DB.transportRates.map(r=>`<option value="${esc(r.transportName)}">`).join('')}</datalist>`;
+    extraFieldsHtml = `<div class="row"><div><label class="fl">Transport Name</label><input id="exTrans" list="transDL" placeholder="Transport name"></div><div><label class="fl">Qty (Boxes)</label><input id="exQty" type="number" oninput="calcTransportRate()"></div><div><label class="fl">Rate per Box (₹)</label><input id="exRateBox" type="number" step="0.01" oninput="calcTransportRate()"></div></div><datalist id="transDL">${DB.transportRates.map(r=>`<option value="${esc(r.transportName)}">`).join('')}</datalist>`;
   } else if(activeExpenseCat === 'Other Warehouse Expense'){
     extraFieldsHtml = `<div><label class="fl">Expense Name</label><input id="exOtherName" placeholder="Specify expense name"></div>`;
   }
@@ -1223,21 +1195,15 @@ function renderExpenses(){
     <div class="subtabs">
       ${WAREHOUSES.map(w=>{
         const tot = DB.expenses.filter(e=>e.warehouseId===w.id).reduce((s,e)=>s+Number(e.amount||0),0);
-        return `<button class="subtab-btn ${w.id===activeWarehouse?'active':''}" onclick="activeWarehouse='${w.id}';renderExpenses();">
-          <div>${esc(w.label)}</div>
-          <div style="font-size:13px;opacity:.88;margin-top:4px;">${fmt(tot)}</div>
-        </button>`;
+        return `<button class="subtab-btn ${w.id===activeWarehouse?'active':''}" onclick="activeWarehouse='${w.id}';renderExpenses();"><div>${esc(w.label)}</div><div style="font-size:13px;opacity:.88;margin-top:4px;">${fmt(tot)}</div></button>`;
       }).join('')}
     </div>
-
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <strong>${esc(WAREHOUSES.find(w=>w.id===activeWarehouse)?.label||'')} — Total: <span class="amt out">${fmt(whTotal)}</span></strong>
         <label class="btn outline small" style="margin:0;">🔒 Attach &amp; Encrypt Bill/PDF<input type="file" accept="image/*,.pdf" class="hidden" onchange="attachExpenseDoc(this.files[0]);this.value='';"></label>
       </div>
-      <div class="exp-cats">
-        ${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}
-      </div>
+      <div class="exp-cats">${EXPENSE_CATEGORIES.map(cat=>`<button class="exp-cat-btn ${cat===activeExpenseCat?'active':''}" onclick="activeExpenseCat='${esc(cat)}';renderExpenses();">${esc(cat)}</button>`).join('')}</div>
       ${extraFieldsHtml}
       <div class="row">
         <div><label class="fl">Date (${formatDMY(todayIso)}) *</label><input id="exDate" type="date" value="${todayIso}"></div>
@@ -1247,32 +1213,14 @@ function renderExpenses(){
       <div id="exDocStatus" class="muted-small" style="margin-top:6px;"></div>
       <button class="btn success" style="margin-top:12px;" onclick="saveExpenseRecord()">+ Save ${esc(activeExpenseCat)}</button>
     </div>
-
     <div class="card">
       <strong>Entries — ${esc(activeExpenseCat)} (${catRows.length})</strong>
       <table style="margin-top:10px;">
         <tr><th>Date</th><th>Details</th><th>Amount</th><th>Remark</th><th>Docs</th><th>Delete</th></tr>
-        ${catRows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`
-          <tr>
-            <td>${esc(formatDMY(e.date))}</td>
-            <td>${esc(e.meta||'—')}</td>
-            <td class="amt out">${fmt(e.amount)}</td>
-            <td>${esc(e.remark||'')}</td>
-            <td>${(e.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td>
-            <td><button class="btn danger small" onclick="deleteExpense('${e.id}')">✕</button></td>
-          </tr>`).join('')}
-      </table>
-    </div>
-
-    <div class="card">
-      <strong>Saved Transport Rates (Future Records)</strong>
-      <table style="margin-top:10px;">
-        <tr><th>Transport Name</th><th>Last Rate / Box</th><th>Last Qty</th><th>Date</th></tr>
-        ${DB.transportRates.slice(0,25).map(r=>`<tr><td>${esc(r.transportName)}</td><td class="amt in">${fmt(r.ratePerBox)}</td><td>${r.qty}</td><td>${esc(formatDMY(r.date))}</td></tr>`).join('')}
+        ${catRows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<tr><td>${esc(formatDMY(e.date))}</td><td>${esc(e.meta||'—')}</td><td class="amt out">${fmt(e.amount)}</td><td>${esc(e.remark||'')}</td><td>${(e.docIds||[]).map(id=>`<button class="btn outline small" onclick="downloadDecryptedDoc('${id}')">🔒</button>`).join(' ')}</td><td><button class="btn danger small" onclick="deleteExpense('${e.id}')">✕</button></td></tr>`).join('')}
       </table>
     </div>`;
 }
-
 let pendingExpenseDocIds = [];
 async function attachExpenseDoc(file){
   if(!file) return;
@@ -1280,7 +1228,7 @@ async function attachExpenseDoc(file){
   const id = await encryptFileToVault(file, 'expense', res.text);
   pendingExpenseDocIds.push(id);
   const st = document.getElementById('exDocStatus');
-  if(st) st.textContent = `🔒 Encrypted & attached: ${file.name} (${res.engine})`;
+  if(st) st.textContent = `🔒 Encrypted & attached: ${file.name}`;
 }
 function calcTransportRate(){
   const q = Number(document.getElementById('exQty')?.value)||0;
@@ -1293,88 +1241,50 @@ function saveExpenseRecord(){
   const remark = document.getElementById('exRemark').value.trim();
   if(amount<=0) return alert('Enter a valid amount');
   let meta = '';
-  if(activeExpenseCat === 'Staff/Labour Salary'){
-    const staff = document.getElementById('exStaff')?.value.trim()||'';
-    const sal = document.getElementById('exSal')?.value||'';
-    const days = document.getElementById('exDays')?.value||'';
-    const abs = document.getElementById('exAbs')?.value||'';
-    meta = `Staff: ${staff} | Sal: ₹${sal} | Worked: ${days}d | Absent: ${abs}d`;
-  } else if(activeExpenseCat === 'Porter / Tempo Charges'){
-    meta = `Inv: ${document.getElementById('exInvNo')?.value.trim()||'-'} | Cust: ${document.getElementById('exCustName')?.value.trim()||'-'}`;
-  } else if(activeExpenseCat === 'Transport Unloading Charge'){
+  if(activeExpenseCat === 'Staff/Labour Salary'){ meta = `Staff: ${document.getElementById('exStaff')?.value.trim()||''} | Sal: ₹${document.getElementById('exSal')?.value||''} | Worked: ${document.getElementById('exDays')?.value||''}d | Absent: ${document.getElementById('exAbs')?.value||''}d`; }
+  else if(activeExpenseCat === 'Porter / Tempo Charges'){ meta = `Inv: ${document.getElementById('exInvNo')?.value.trim()||'-'} | Cust: ${document.getElementById('exCustName')?.value.trim()||'-'}`; }
+  else if(activeExpenseCat === 'Transport Unloading Charge'){
     const transportName = document.getElementById('exTrans')?.value.trim()||'';
     const qty = Number(document.getElementById('exQty')?.value)||0;
     const ratePerBox = Number(document.getElementById('exRateBox')?.value)||0;
     meta = `Transport: ${transportName} | Qty: ${qty} | Rate/Box: ₹${ratePerBox}`;
-    if(transportName){
-      DB.transportRates.unshift({ id:uid(), transportName, qty, ratePerBox, date });
-    }
-  } else if(activeExpenseCat === 'Other Warehouse Expense'){
-    meta = document.getElementById('exOtherName')?.value.trim()||'Other';
-  }
+    if(transportName) DB.transportRates.unshift({ id:uid(), transportName, qty, ratePerBox, date });
+  } else if(activeExpenseCat === 'Other Warehouse Expense'){ meta = document.getElementById('exOtherName')?.value.trim()||'Other'; }
   DB.expenses.unshift({ id:uid(), warehouseId:activeWarehouse, category:activeExpenseCat, date, amount, remark, meta, docIds:[...pendingExpenseDocIds], addedBy:currentMember?.id||null });
   pendingExpenseDocIds = [];
   logAct('Expense Added', `${activeExpenseCat} | ₹${amount}`);
-  schedulePush();
-  renderExpenses();
+  schedulePush(); renderExpenses();
 }
 function deleteExpense(id){
   if(!confirm('Delete this expense entry?')) return;
   DB.expenses = DB.expenses.filter(e=>e.id!==id);
-  schedulePush();
-  renderExpenses();
+  schedulePush(); renderExpenses();
 }
 
 /* ---------------- Customers, Products, Members, Devices, Settings ---------------- */
 function renderCustomers(){
   document.getElementById('contentArea').innerHTML = `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <strong>Customers (${DB.customers.length})</strong>
-      <button class="btn small" onclick="openCustomerModal()">+ Add Customer</button>
-    </div>
-    <div class="card">
-      <table>
-        <tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>
-        ${DB.customers.map(c=>`<tr>
-          <td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'—')}</td><td>${fmt(DB.openingBalances[c.id]||0)}</td>
-          <td class="amt in">${fmt(custBal(c.id))}</td>
-          <td style="display:flex;gap:6px;">
-            <button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button>
-            <button class="btn danger small" onclick="deleteCustomer('${c.id}')">Delete</button>
-          </td>
-        </tr>`).join('')}
-      </table>
-    </div>`;
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Customers (${DB.customers.length})</strong><button class="btn small" onclick="openCustomerModal()">+ Add Customer</button></div>
+    <div class="card"><table><tr><th>Name</th><th>Phone</th><th>Opening Bal</th><th>Balance</th><th>Actions</th></tr>
+      ${DB.customers.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'—')}</td><td>${fmt(DB.openingBalances[c.id]||0)}</td><td class="amt in">${fmt(custBal(c.id))}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openCustomerModal('${c.id}')">Edit</button><button class="btn danger small" onclick="deleteCustomer('${c.id}')">Delete</button></td></tr>`).join('')}
+    </table></div>`;
 }
 function openCustomerModal(id){
   const c = id ? DB.customers.find(x=>x.id===id) : null;
   const ob = id ? (DB.openingBalances[id]||0) : 0;
-  const bd = document.createElement('div');
-  bd.className = 'modal-backdrop'; bd.id = 'modalBackdrop';
-  bd.innerHTML = `<div class="modal">
-    <h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3>
-    <label class="fl">Name *</label><input id="cmName" value="${esc(c?c.name:'')}">
-    <label class="fl">Phone</label><input id="cmPhone" value="${esc(c?c.phone:'')}">
-    <label class="fl">Address</label><input id="cmAddr" value="${esc(c?c.address:'')}">
-    <label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}">
-    <div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveCustomer('${id||''}')">Save</button></div>
-  </div>`;
+  const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
+  bd.innerHTML = `<div class="modal"><h3 style="margin-top:0;">${c?'Edit Customer':'Add Customer'}</h3><label class="fl">Name *</label><input id="cmName" value="${esc(c?c.name:'')}"><label class="fl">Phone</label><input id="cmPhone" value="${esc(c?c.phone:'')}"><label class="fl">Address</label><input id="cmAddr" value="${esc(c?c.address:'')}"><label class="fl">Opening Balance (₹)</label><input id="cmOb" type="number" value="${ob}"><div class="modal-actions"><button class="btn outline" onclick="document.getElementById('modalBackdrop').remove()">Cancel</button><button class="btn success" onclick="saveCustomer('${id||''}')">Save</button></div></div>`;
   document.body.appendChild(bd);
 }
 async function saveCustomer(id){
-  const name = document.getElementById('cmName').value.trim();
-  if(!name) return alert('Enter customer name');
-  const phone = document.getElementById('cmPhone').value.trim();
-  const address = document.getElementById('cmAddr').value.trim();
-  const ob = Number(document.getElementById('cmOb').value)||0;
+  const name = document.getElementById('cmName').value.trim(); if(!name) return alert('Enter customer name');
+  const phone = document.getElementById('cmPhone').value.trim(); const address = document.getElementById('cmAddr').value.trim(); const ob = Number(document.getElementById('cmOb').value)||0;
   if(id){ const c=DB.customers.find(x=>x.id===id); if(c){c.name=name;c.phone=phone;c.address=address;} DB.openingBalances[id]=ob; }
   else { const nid=uid(); DB.customers.push({id:nid,name,phone,address,createdAt:new Date().toISOString()}); DB.openingBalances[nid]=ob; }
-  document.getElementById('modalBackdrop')?.remove();
-  schedulePush(); renderCustomers();
+  document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderCustomers();
 }
 async function deleteCustomer(id){
-  const c = DB.customers.find(x=>x.id===id);
-  if(!confirm(`Delete customer "${c?.name||id}"?`)) return;
+  const c = DB.customers.find(x=>x.id===id); if(!confirm(`Delete customer "${c?.name||id}"?`)) return;
   DB.customers = DB.customers.filter(x=>x.id!==id); delete DB.openingBalances[id];
   saveLocal(); try{ await sb.from('customers').delete().eq('id',id); }catch(_){}
   schedulePush(); renderCustomers();
@@ -1382,27 +1292,14 @@ async function deleteCustomer(id){
 
 function renderProducts(){
   document.getElementById('contentArea').innerHTML = `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <strong>Products (${DB.products.length})</strong>
-      <button class="btn small" onclick="openProductModal()">+ Add Product</button>
-    </div>
-    <div class="card">
-      <table>
-        <tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>
-        ${DB.products.map((p,i)=>`<tr>
-          <td><button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button> <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button></td>
-          <td><strong>${esc(p.name)}</strong></td><td>${esc(p.productType||'Box')}</td><td>${esc((p.sizes||[]).join(', '))}</td>
-          <td class="amt in">${fmt(p.salePrice)}</td>
-          <td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button></td>
-        </tr>`).join('')}
-      </table>
-    </div>`;
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Products (${DB.products.length})</strong><button class="btn small" onclick="openProductModal()">+ Add Product</button></div>
+    <div class="card"><table><tr><th>Order</th><th>Name</th><th>Type</th><th>Sizes</th><th>Sale Price</th><th>Actions</th></tr>
+      ${DB.products.map((p,i)=>`<tr><td><button class="btn outline small" ${i===0?'disabled':''} onclick="moveProduct('${p.id}',-1)">▲</button> <button class="btn outline small" ${i===DB.products.length-1?'disabled':''} onclick="moveProduct('${p.id}',1)">▼</button></td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.productType||'Box')}</td><td>${esc((p.sizes||[]).join(', '))}</td><td class="amt in">${fmt(p.salePrice)}</td><td style="display:flex;gap:6px;"><button class="btn outline small" onclick="openProductModal('${p.id}')">Edit</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')}
+    </table></div>`;
 }
 function moveProduct(id,dir){
-  const i=DB.products.findIndex(x=>x.id===id), j=i+dir;
-  if(i<0||j<0||j>=DB.products.length) return;
-  const tmp=DB.products[i]; DB.products[i]=DB.products[j]; DB.products[j]=tmp;
-  saveLocal(); renderProducts();
+  const i=DB.products.findIndex(x=>x.id===id), j=i+dir; if(i<0||j<0||j>=DB.products.length) return;
+  const tmp=DB.products[i]; DB.products[i]=DB.products[j]; DB.products[j]=tmp; saveLocal(); renderProducts();
 }
 function openProductModal(id){
   const p = id ? DB.products.find(x=>x.id===id) : null;
@@ -1412,9 +1309,7 @@ function openProductModal(id){
 }
 function saveProduct(id){
   const name=document.getElementById('prName').value.trim(); if(!name) return alert('Enter name');
-  const productType=document.getElementById('prType').value.trim()||'Box';
-  const sizes=document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean);
-  const salePrice=Number(document.getElementById('prPrice').value)||0;
+  const productType=document.getElementById('prType').value.trim()||'Box'; const sizes=document.getElementById('prSizes').value.split(',').map(s=>s.trim()).filter(Boolean); const salePrice=Number(document.getElementById('prPrice').value)||0;
   if(id){ const p=DB.products.find(x=>x.id===id); if(p){p.name=name;p.productType=productType;p.sizes=sizes;p.salePrice=salePrice;} }
   else DB.products.push({id:uid(),name,productType,sizes,salePrice,createdAt:new Date().toISOString()});
   document.getElementById('modalBackdrop')?.remove(); schedulePush(); renderProducts();
@@ -1427,49 +1322,27 @@ async function deleteProduct(id){
 
 function renderMembers(){
   document.getElementById('contentArea').innerHTML = `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <strong>Members (${DB.members.length})</strong>
-      <button class="btn small" onclick="addMemberPrompt()">+ Add Member</button>
-    </div>
-    <div class="card">
-      <table>
-        <tr><th>Name</th><th>Joined</th><th>Action</th></tr>
-        ${DB.members.map(m=>`<tr>
-          <td><strong>${esc(m.name)}</strong></td>
-          <td>${esc(formatDMY(m.createdAt))}</td>
-          <td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td>
-        </tr>`).join('')}
-      </table>
-    </div>`;
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><strong>Members (${DB.members.length})</strong><button class="btn small" onclick="addMemberPrompt()">+ Add Member</button></div>
+    <div class="card"><table><tr><th>Name</th><th>Joined</th><th>Action</th></tr>
+      ${DB.members.map(m=>`<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(formatDMY(m.createdAt))}</td><td><button class="btn danger small" onclick="deleteMember('${m.id}')">Delete</button></td></tr>`).join('')}
+    </table></div>`;
 }
 function addMemberPrompt(){
-  const name = prompt('Enter new member name:');
-  if(!name || !name.trim()) return;
+  const name = prompt('Enter new member name:'); if(!name || !name.trim()) return;
   DB.members.push({ id:uid(), name:name.trim(), pin:'', createdAt:new Date().toISOString() });
-  logAct('Member Added', name.trim());
-  schedulePush(); renderMembers();
+  logAct('Member Added', name.trim()); schedulePush(); renderMembers();
 }
 async function deleteMember(id){
-  const m = DB.members.find(x=>x.id===id);
-  if(!m) return;
+  const m = DB.members.find(x=>x.id===id); if(!m) return;
   if(DB.members.length <= 1) return alert('At least one member must remain.');
   if(!confirm(`Delete member "${m.name}"?`)) return;
-  DB.members = DB.members.filter(x=>x.id!==id);
-  saveLocal();
+  DB.members = DB.members.filter(x=>x.id!==id); saveLocal();
   try{ await sb.from('members').delete().eq('id',id); }catch(_){}
-  logAct('Member Deleted', m.name);
-  schedulePush();
-  renderMembers();
+  logAct('Member Deleted', m.name); schedulePush(); renderMembers();
 }
 
 function renderDevices(){
-  document.getElementById('contentArea').innerHTML = `
-    <div class="card"><strong>Activity &amp; Device History</strong>
-      <table style="margin-top:10px;">
-        <tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>
-        ${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(formatDateTimeDMY(l.time))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}
-      </table>
-    </div>`;
+  document.getElementById('contentArea').innerHTML = `<div class="card"><strong>Activity &amp; Device History</strong><table style="margin-top:10px;"><tr><th>Time</th><th>Member</th><th>Action</th><th>Details</th><th>Device</th></tr>${DB.activityLog.slice(0,150).map(l=>`<tr><td>${esc(formatDateTimeDMY(l.time))}</td><td>${esc((DB.members.find(m=>m.id===l.memberId)||{}).name||'Unknown')}</td><td>${esc(l.action)}</td><td>${esc(l.details||'')}</td><td>${esc(l.deviceName||'')}</td></tr>`).join('')}</table></div>`;
 }
 
 function renderSettings(){
@@ -1482,17 +1355,12 @@ function renderSettings(){
       <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
       <button class="btn outline small" onclick="exportJsonBackup()">📥 Export JSON</button>
     </div>
-    <div class="card"><strong>🤖 AI Vision Key (Optional — Preprocessed Tesseract works free without key)</strong>
-      <label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label>
-      <input id="gk" type="password" value="${esc(key)}" placeholder="Paste API key">
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button>
-        <button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button>
-      </div>
+    <div class="card"><strong>🤖 AI Vision Key (Optional)</strong>
+      <label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label><input id="gk" type="password" value="${esc(key)}" placeholder="Paste API key">
+      <div style="display:flex;gap:8px;margin-top:10px;"><button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button><button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button></div>
     </div>
     <div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong>
-      <table style="margin-top:10px;">
-        <tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>
+      <table style="margin-top:10px;"><tr><th>File</th><th>Tag</th><th>Date</th><th>Action</th></tr>
         ${docs.slice(0,30).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.tag)}</td><td>${esc(formatDMY(d.createdAt))}</td><td><button class="btn outline small" onclick="downloadDecryptedDoc('${d.id}')">Decrypt &amp; Download</button></td></tr>`).join('')}
       </table>
     </div>`;
@@ -1508,8 +1376,7 @@ renderLogin();
 pullFromSupabase(true);
 if(sb){
   sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{
-    clearTimeout(rtTimer);
-    rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
+    clearTimeout(rtTimer); rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
   }).subscribe();
 }
 setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
