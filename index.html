@@ -1374,10 +1374,16 @@ function handleGlobalSearch(q){
 
 renderLogin();
 pullFromSupabase(true);
-if(sb){
-  sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{
-    clearTimeout(rtTimer); rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
-  }).subscribe();
+// Skip Supabase Realtime WebSocket inside Canvas preview sandbox (where wss:// is blocked)
+const isCanvasSandbox = /usercontent\.goog/i.test(location.hostname) || location.protocol === 'blob:';
+if(sb && !isCanvasSandbox){
+  try {
+    sb.channel('hl-clean').on('postgres_changes',{event:'*',schema:'public'},()=>{
+      clearTimeout(rtTimer); rtTimer = setTimeout(()=>pullFromSupabase(false), 2000);
+    }).subscribe();
+  } catch(e) {
+    console.warn('Realtime skipped:', e.message);
+  }
 }
 setInterval(()=>{ if(document.visibilityState==='visible') pullFromSupabase(false); }, 60000);
 </script>
