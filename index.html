@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --primary:#1F5D7A; --primary-dark:#143E51; --accent:#3CA8D1;
@@ -117,7 +118,7 @@ tr:hover td{background:#F8FBFC;}
   <div class="login-box">
     <div class="brand-logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:22px;">HL</div>
     <h2 style="text-align:center;margin:0 0 4px;">Hindi List ERP</h2>
-    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales, Purchase &amp; Warehouse ERP</p>
+    <p class="muted-small" style="text-align:center;margin:0 0 18px;">Credit Ledger, Sales, Purchase, Stock &amp; Warehouse ERP</p>
     <div id="memberLoginList"></div>
     <button class="btn outline" style="width:100%;margin-top:8px;" onclick="document.getElementById('addMemberForm').classList.toggle('hidden')">+ Add Member</button>
     <div id="addMemberForm" class="hidden">
@@ -145,6 +146,7 @@ tr:hover td{background:#F8FBFC;}
       <button data-view="customers" onclick="switchView('customers')">👥 Customers</button>
       <button data-view="products" onclick="switchView('products')">📦 Products</button>
       <button data-view="purchase" onclick="switchView('purchase')">🛒 Purchase Estimation</button>
+      <button data-view="stock" onclick="switchView('stock')">📈 Stock List</button>
       <button data-view="members" onclick="switchView('members')">🧑‍🤝‍🧑 Members</button>
       <button data-view="devices" onclick="switchView('devices')">💻 Device History</button>
       <button data-view="settings" onclick="switchView('settings')">⚙️ Settings &amp; Sync</button>
@@ -177,8 +179,8 @@ tr:hover td{background:#F8FBFC;}
 </div>
 
 <script>
-const APP_BUILD = '2026-12-29 erp-suite-v7-glovemeds-svg';
-/* Self-contained inline SVG logo — always renders in Sale Estimation, View modal & Print/PDF without external files */
+const APP_BUILD = '2026-12-29 erp-suite-v8-stock-aiproxy';
+/* Self-contained inline SVG logo — always renders in Sale Estimation, View modal & Print/PDF */
 const GLOVEMEDS_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" style="height:54px;width:auto;display:block;" role="img" aria-label="GloveMeds">
   <text x="4" y="54" font-family="'Segoe UI',Arial,sans-serif" font-size="52" font-weight="800" fill="#1D3E8F" letter-spacing="-1.5">GloveMeds</text>
   <text x="276" y="24" font-family="'Segoe UI',Arial,sans-serif" font-size="14" font-weight="800" fill="#1D3E8F">TM</text>
@@ -197,6 +199,9 @@ const SUPABASE_KEY = 'sb_publishable_PlNcKPFzjOwqGun4Hbw_zw_r5s4mfv3';
 const STORE_KEY = 'hindilist_data_v1';
 const DEVICE_KEY = 'hindilist_device_name_v1';
 const GEMINI_KEY = 'hindilist_gemini_key_v1';
+const AI_PROXY_URL_KEY = 'hindilist_ai_proxy_url_v1';
+const STOCK_SHEET_URL_KEY = 'hindilist_stock_sheet_url_v1';
+const STOCK_ROWS_KEY = 'hindilist_stock_rows_v1';
 const LAST_RATE_KEY = 'hindilist_last_customer_rates_v1';
 const GEMINI_MODEL = 'gemini-2.5-flash';
 
@@ -250,6 +255,15 @@ let lastCustomerRates = (()=>{
   try { return JSON.parse(localStorage.getItem(LAST_RATE_KEY)) || {}; }
   catch { return {}; }
 })();
+
+let stockRows = (()=>{
+  try { return JSON.parse(localStorage.getItem(STOCK_ROWS_KEY)) || []; }
+  catch { return []; }
+})();
+let stockSheetUrl = localStorage.getItem(STOCK_SHEET_URL_KEY) || '';
+let activeStockCat = 'All';
+let chartStockBarInst = null;
+let chartStockPieInst = null;
 
 let currentMember = null;
 let currentView = 'dashboard';
@@ -403,29 +417,56 @@ async function downloadDecryptedDoc(docId){
   }catch(e){ alert('Decrypt failed: ' + e.message); }
 }
 
-/* ---------------- OCR ---------------- */
+/* ---------------- Smart AI Proxy (Cloudflare Worker / Supabase Edge Function) + OCR Fallback ---------------- */
 async function readImageTextSmart(file){
-  let text = '';
-  const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-  if(key && !isPdf){
+  const proxyUrl = (localStorage.getItem(AI_PROXY_URL_KEY)||'').trim();
+
+  if(proxyUrl && !isPdf){
+    try{
+      const b64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
+      const catalog = DB.products.map(p=>p.name);
+      const resp = await fetch(proxyUrl, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ imageBase64: b64, mimeType: file.type||'image/jpeg', catalog })
+      });
+      if(!resp.ok) throw new Error('Proxy HTTP ' + resp.status);
+      const data = await resp.json();
+      const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+      if(items.length){
+        const text = items.map(it=>`${it.name||''} (${it.size||'Mix'}) x ${it.qty||1}`).join('\n');
+        return { text, items, engine:'AI Vision Proxy (Secure)' };
+      }
+      if(data.text) return { text: data.text, items: [], engine:'AI Vision Proxy (Text)' };
+    }catch(e){
+      console.warn('AI Proxy fallback:', e);
+    }
+  }
+
+  const key = (localStorage.getItem(GEMINI_KEY)||'').trim();
+  if(key && key.startsWith('AIza') && !isPdf){
     try{
       const b64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ contents:[{ parts:[{ text:'Read all text accurately from this document/bill. Return plain text lines.' }, { inline_data:{ mime_type:file.type||'image/jpeg', data:b64 } }] }] })
+        body:JSON.stringify({ contents:[{ parts:[{ text:`Extract bill items as JSON array [{"name":"","size":"Mix","qty":1}]. Catalog: ${DB.products.map(p=>p.name).join(', ')}` }, { inline_data:{ mime_type:file.type||'image/jpeg', data:b64 } }] }] })
       });
       const j = await resp.json();
-      text = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-      if(text) return { text, engine:'Gemini Vision' };
+      const raw = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi,'').trim();
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length){
+        return { text: parsed.map(i=>`${i.name} (${i.size||'Mix'}) x ${i.qty}`).join('\n'), items: parsed, engine:'Gemini Vision' };
+      }
     }catch(_){}
   }
+
   if(!isPdf && typeof Tesseract !== 'undefined'){
     const { data } = await Tesseract.recognize(file, 'eng');
-    text = (data?.text || '').split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>1).join('\n');
-    return { text, engine:'Tesseract OCR' };
+    const text = (data?.text || '').split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>1).join('\n');
+    return { text, items:[], engine:'Tesseract OCR (Free)' };
   }
-  return { text: `[PDF/File attached: ${file.name}]`, engine:'Encrypted Vault Only' };
+  return { text: `[PDF/File attached: ${file.name}]`, items:[], engine:'Encrypted Vault Only' };
 }
 
 /* ---------------- Sale Invoice Single View & Print (Embedded GloveMeds Logo) ---------------- */
@@ -544,7 +585,7 @@ async function pullFromSupabase(force=false){
     saveLocal();
     setSync('live','Synced (Live)');
     if(!currentMember) renderLogin();
-    else if(currentView!=='saleinvoice' && currentView!=='purchase' && currentView!=='expenses' && !document.getElementById('modalBackdrop')) renderView(currentView);
+    else if(currentView!=='saleinvoice' && currentView!=='purchase' && currentView!=='expenses' && currentView!=='stock' && !document.getElementById('modalBackdrop')) renderView(currentView);
   }catch(e){
     setSync('warn','Sync paused');
   }finally{ pullBusy=false; }
@@ -614,15 +655,16 @@ function switchView(v){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   const titles = {
     dashboard:'Dashboard & Reports', saleinvoice:'Sale Estimation', purchase:'Purchase Estimation',
-    paymentreceived:'Payment Estimation', expenses:'Warehouse Expenses', customers:'Customers',
-    products:'Products', members:'Members', devices:'Device History', settings:'Settings & Sync'
+    stock:'Stock List (Live Google Sheet / Excel)', paymentreceived:'Payment Estimation',
+    expenses:'Warehouse Expenses', customers:'Customers', products:'Products',
+    members:'Members', devices:'Device History', settings:'Settings & Sync'
   };
   document.getElementById('viewTitle').textContent = titles[v] || v;
   renderView(v);
 }
 function renderView(v){
   const map = {
-    dashboard:renderDashboard, saleinvoice:renderSales, purchase:renderPurchases,
+    dashboard:renderDashboard, saleinvoice:renderSales, purchase:renderPurchases, stock:renderStockList,
     paymentreceived:renderPayments, expenses:renderExpenses, customers:renderCustomers,
     products:renderProducts, members:renderMembers, devices:renderDevices, settings:renderSettings
   };
@@ -900,13 +942,26 @@ function saveInvoice(openPrint){
 async function handleSaleDocAttach(file){
   if(!file) return;
   const st = document.getElementById('aiBillStatus');
-  if(st) st.textContent = '⏳ Encrypting & reading file…';
+  if(st) st.textContent = '⏳ Encrypting & reading bill with AI…';
   try{
     const res = await readImageTextSmart(file);
     lastReadText = res.text;
     const docId = await encryptFileToVault(file, 'sale', res.text);
     invoiceDraftDocs.push(docId);
+
+    if(Array.isArray(res.items) && res.items.length){
+      invoiceItems = res.items.map(it=>{
+        const nm = String(it.name||'').trim();
+        const sz = normalizeSize(it.size||'Mix');
+        const matched = DB.products.find(p=>p.name.toLowerCase().includes(nm.toLowerCase()) || nm.toLowerCase().includes(p.name.toLowerCase()));
+        const draftItem = { id:uid(), productId:matched?matched.id:'', name:matched?matched.name:nm, size:sz, qty:Number(it.qty)||1, rate:0 };
+        draftItem.rate = getRateFor(invoiceCustomerId, draftItem, matched ? matched.salePrice : 0);
+        return draftItem;
+      });
+    }
     renderSales();
+    const s2 = document.getElementById('aiBillStatus');
+    if(s2) s2.textContent = `✓ Read via ${res.engine} & attached securely.`;
   }catch(e){ if(st) st.textContent = '⚠️ Read error: ' + e.message; }
 }
 function openReadTextModal(){
@@ -952,7 +1007,6 @@ function updatePurRowMath(idx, field, rawVal){
   const bEl = document.getElementById('purBalanceAmt');
   if(bEl) bEl.textContent = fmt(Math.max(0, totalAmt - paid));
 }
-
 function handlePurchaseProofUpload(file){
   if(!file) return;
   purProofName = file.name;
@@ -963,7 +1017,6 @@ function handlePurchaseProofUpload(file){
   };
   reader.readAsDataURL(file);
 }
-
 function previewImageModal(src, title){
   const bd = document.createElement('div'); bd.className='modal-backdrop'; bd.id='modalBackdrop';
   bd.innerHTML = `<div class="modal" style="width:620px;text-align:center;">
@@ -973,7 +1026,6 @@ function previewImageModal(src, title){
   </div>`;
   document.body.appendChild(bd);
 }
-
 function renderPurchases(){
   DB.purchases = DB.purchases || [];
   const totalAmt = purItems.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.rate)||0),0);
@@ -1063,7 +1115,6 @@ function renderPurchases(){
       </table>
     </div>`;
 }
-
 function savePurchaseEstimation(){
   if(!purSupplier.trim()) return alert('Enter Supplier Name');
   const valid = purItems.filter(r=>(r.productName||'').trim() && r.qty>0);
@@ -1080,11 +1131,169 @@ function savePurchaseEstimation(){
   saveLocal();
   renderPurchases();
 }
-
 function deletePurchase(id){
   if(!confirm('Delete this purchase estimation?')) return;
   DB.purchases = (DB.purchases||[]).filter(p=>p.id!==id);
   saveLocal(); renderPurchases();
+}
+
+/* ---------------- Stock List (Live Google Sheet CSV + Excel Upload) ---------------- */
+function normalizeSheetCsvUrl(raw){
+  const u = String(raw||'').trim();
+  if(!u) return '';
+  if(u.includes('output=csv') || u.includes('tqx=out:csv') || u.endsWith('.csv')) return u;
+  const m = u.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  if(m){
+    const gidM = u.match(/gid=(\d+)/);
+    return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${gidM?'&gid='+gidM[1]:''}`;
+  }
+  return u;
+}
+
+function mapRawObjectsToStockRows(objs){
+  return objs.map(o=>{
+    const keys = Object.keys(o);
+    const pick = (...terms)=>{
+      const k = keys.find(key=>terms.some(t=>key.toLowerCase().includes(t)));
+      return k ? o[k] : '';
+    };
+    const category = String(pick('category','cat','group','type') || 'General').trim() || 'General';
+    const product = String(pick('product','item','name','description') || '').trim();
+    const size = String(pick('size') || 'Mix').trim();
+    const qty = Number(String(pick('qty','quantity','stock','box','pcs')||0).replace(/[,₹\s]/g,'')) || 0;
+    const rate = Number(String(pick('rate','price','cost')||0).replace(/[,₹\s]/g,'')) || 0;
+    let amount = Number(String(pick('amount','value','total')||0).replace(/[,₹\s]/g,'')) || 0;
+    if(!amount && qty && rate) amount = qty * rate;
+    return { category, product, size, qty, rate, amount };
+  }).filter(r=>r.product || r.qty>0 || r.amount>0);
+}
+
+async function fetchStockFromGoogleSheet(){
+  const raw = document.getElementById('stockSheetInput')?.value.trim() || stockSheetUrl;
+  if(!raw) return alert('Paste a Google Sheet link first.');
+  stockSheetUrl = raw;
+  localStorage.setItem(STOCK_SHEET_URL_KEY, stockSheetUrl);
+  const csvUrl = normalizeSheetCsvUrl(raw);
+  const st = document.getElementById('stockStatus');
+  if(st) st.textContent = '⏳ Fetching live stock from Google Sheet…';
+  try{
+    const resp = await fetch(csvUrl);
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
+    const text = await resp.text();
+    const wb = XLSX.read(text, { type:'string' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const objs = XLSX.utils.sheet_to_json(ws, { defval:'' });
+    stockRows = mapRawObjectsToStockRows(objs);
+    localStorage.setItem(STOCK_ROWS_KEY, JSON.stringify(stockRows));
+    activeStockCat = 'All';
+    renderStockList();
+  }catch(e){
+    if(st) st.textContent = '⚠️ Could not load sheet (' + e.message + '). Make sure it is set to "Anyone with the link can view" or "Published to web as CSV", or upload Excel below.';
+  }
+}
+
+function handleStockExcelUpload(file){
+  if(!file) return;
+  const st = document.getElementById('stockStatus');
+  if(st) st.textContent = '⏳ Reading Excel / CSV file…';
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type:'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const objs = XLSX.utils.sheet_to_json(ws, { defval:'' });
+      stockRows = mapRawObjectsToStockRows(objs);
+      localStorage.setItem(STOCK_ROWS_KEY, JSON.stringify(stockRows));
+      activeStockCat = 'All';
+      renderStockList();
+    }catch(err){
+      if(st) st.textContent = '⚠️ Error reading Excel file: ' + err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderStockList(){
+  const cats = ['All', ...Array.from(new Set(stockRows.map(r=>r.category||'General')))];
+  if(!cats.includes(activeStockCat)) activeStockCat = 'All';
+  const filtered = activeStockCat==='All' ? stockRows : stockRows.filter(r=>r.category===activeStockCat);
+  const totalQty = filtered.reduce((s,r)=>s+(Number(r.qty)||0),0);
+  const totalAmt = filtered.reduce((s,r)=>s+(Number(r.amount)||0),0);
+
+  const catTotals = {};
+  stockRows.forEach(r=>{
+    const c = r.category || 'General';
+    catTotals[c] = (catTotals[c]||0) + (Number(r.qty)||0);
+  });
+
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;">Live Stock Data Source</h3>
+        <label class="btn outline small" style="margin:0;">📎 Upload Excel / CSV (.xlsx, .csv)<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleStockExcelUpload(this.files[0]);this.value='';"></label>
+      </div>
+      <div class="row" style="align-items:flex-end;">
+        <div style="flex:3;">
+          <label class="fl">Google Sheet Link (Share or Published CSV)</label>
+          <input id="stockSheetInput" value="${esc(stockSheetUrl)}" placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <button class="btn success" style="width:100%;" onclick="fetchStockFromGoogleSheet()">🔄 Load Live Sheet</button>
+        </div>
+      </div>
+      <div id="stockStatus" class="muted-small" style="margin-top:8px;">
+        ${stockRows.length ? `Loaded <strong>${stockRows.length}</strong> stock items across <strong>${cats.length-1}</strong> categories.` : 'Paste a Google Sheet link above or attach an Excel/CSV file to view live stock.'}
+      </div>
+    </div>
+
+    ${stockRows.length ? `
+      <div class="exp-cats">
+        ${cats.map(c=>`<button class="exp-cat-btn ${c===activeStockCat?'active':''}" onclick="activeStockCat='${esc(c)}';renderStockList();">${esc(c)}</button>`).join('')}
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card"><div class="stat-label">Selected Category</div><div class="stat-value blue">${esc(activeStockCat)}</div></div>
+        <div class="card"><div class="stat-label">Total Stock Qty</div><div class="stat-value green">${totalQty.toLocaleString('en-IN')}</div></div>
+        <div class="card"><div class="stat-label">Total Stock Amount</div><div class="stat-value blue">${fmt(totalAmt)}</div></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card"><strong>Stock Qty by Category (Bar)</strong><div class="chart-box"><canvas id="stockBarChart"></canvas></div></div>
+        <div class="card"><strong>Category Share (Pie)</strong><div class="chart-box"><canvas id="stockPieChart"></canvas></div></div>
+      </div>
+
+      <div class="card">
+        <strong>Stock Items (${filtered.length})</strong>
+        <table style="margin-top:10px;">
+          <tr><th>Category</th><th>Product</th><th>Size</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+          ${filtered.map(r=>`
+            <tr>
+              <td><span class="tag in">${esc(r.category)}</span></td>
+              <td><strong>${esc(r.product)}</strong></td>
+              <td>${esc(r.size)}</td>
+              <td>${Number(r.qty||0).toLocaleString('en-IN')}</td>
+              <td>${r.rate?fmt(r.rate):'—'}</td>
+              <td class="amt in">${fmt(r.amount)}</td>
+            </tr>`).join('')}
+        </table>
+      </div>
+    ` : ''}`;
+
+  if(stockRows.length && typeof Chart !== 'undefined'){
+    if(chartStockBarInst) chartStockBarInst.destroy();
+    if(chartStockPieInst) chartStockPieInst.destroy();
+    const labels = Object.keys(catTotals);
+    const data = labels.map(k=>catTotals[k]);
+    chartStockBarInst = new Chart(document.getElementById('stockBarChart'), {
+      type:'bar', data:{ labels, datasets:[{ label:'Qty', data, backgroundColor:'#1F5D7A' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+    });
+    chartStockPieInst = new Chart(document.getElementById('stockPieChart'), {
+      type:'pie', data:{ labels, datasets:[{ data, backgroundColor:['#1F5D7A','#2FAE7A','#E8A33D','#D64545','#3CA8D1','#6C63FF','#17A2B8'] }] },
+      options:{ responsive:true, maintainAspectRatio:false }
+    });
+  }
 }
 
 /* ---------------- Payments ---------------- */
@@ -1359,6 +1568,7 @@ function renderDevices(){
 }
 
 function renderSettings(){
+  const proxyUrl = localStorage.getItem(AI_PROXY_URL_KEY)||'';
   const key = localStorage.getItem(GEMINI_KEY)||'';
   const docs = DB.encryptedDocs || [];
   document.getElementById('contentArea').innerHTML = `
@@ -1368,8 +1578,16 @@ function renderSettings(){
       <button class="btn outline small" onclick="pushToSupabase()">☁️ Push now</button>
       <button class="btn outline small" onclick="exportJsonBackup()">📥 Export JSON</button>
     </div>
-    <div class="card"><strong>🤖 AI Vision Key (Optional)</strong>
-      <label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label><input id="gk" type="password" value="${esc(key)}" placeholder="Paste API key">
+    <div class="card"><strong>🤖 Automated AI Bill Reader (Cloudflare Worker / Supabase Edge Function)</strong>
+      <p class="muted-small">Paste your secure proxy URL (holds your OpenAI / Claude / Gemini API key safely on the server). Sale Estimation will automatically send bill photos here and fill Product / Size / Qty with the customer's last rate.</p>
+      <label class="fl">AI Proxy / Edge Function URL</label>
+      <input id="aiProxyInput" value="${esc(proxyUrl)}" placeholder="https://your-worker.yourname.workers.dev">
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn success small" onclick="localStorage.setItem(AI_PROXY_URL_KEY,document.getElementById('aiProxyInput').value.trim());alert('Saved AI Proxy URL.');">Save Proxy URL</button>
+      </div>
+    </div>
+    <div class="card"><strong>Direct Gemini Key (Optional Fallback)</strong>
+      <label class="fl">Gemini API Key (Model: ${GEMINI_MODEL})</label><input id="gk" type="password" value="${esc(key)}" placeholder="Paste AIza... API key">
       <div style="display:flex;gap:8px;margin-top:10px;"><button class="btn small" onclick="localStorage.setItem(GEMINI_KEY,document.getElementById('gk').value.trim());alert('Saved API key.');">Save Key</button><button class="btn outline small" onclick="const i=document.getElementById('gk');i.type=i.type==='password'?'text':'password';">Show / Hide</button></div>
     </div>
     <div class="card"><strong>🔒 Encrypted Document Vault (${docs.length})</strong>
